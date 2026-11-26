@@ -27,6 +27,7 @@ wails3 task run                  # ../bin/rechnungsarchiv.exe gui
 wails3 dev                       # live reload: Go rebuild + Vite dev server
 wails3 task screenshots          # -> screenshots/*.png, every screen and state (sample data)
 wails3 task screenshots:real     # -> screenshots/real-*.png (real service, demo archive, test TSA)
+(cd frontend && npm run build && npm run screenshots:media)  # -> ../docs/media/sm-*.png + manifest.json (social media kit)
 ```
 
 `wails3 build` runs `Taskfile.yml`: `npm ci` → `wails3 generate bindings -clean=true -ts -i` → `tsc` + `vite build` into `frontend/dist` → Windows resources (`build/windows`; one `.syso` in each `cmd/` package, removed after the build) → `go build -tags production` of `cmd/rechnungsarchiv` (a console program; the version goes into `internal/archive.Version`) → `go build -ldflags "-H windowsgui"` of the launcher `cmd/rechnungsarchiv-gui`.

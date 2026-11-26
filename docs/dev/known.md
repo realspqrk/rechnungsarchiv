@@ -109,7 +109,7 @@
 - No navigation hook on Windows. "No remote navigation" = CSP meta (prod only) + link click guard + `window.open` disabled + external URLs only from fixed Go lists.
 - The CSP needs `style-src 'self'`: no inline style attributes, use classes.
 - File drop: only elements with `data-file-drop-target` fire `WindowFilesDropped`. A cancelled dialog returns the error "cancelled by user" (map it to "").
-- Screenshots: `go build -tags server` serves the app over HTTP (`WAILS_SERVER_PORT`), so Playwright can shoot it (installed Edge, no download). Use viewport shots for modal dialogs. Native capture of WebView2 needs `PrintWindow(h, hdc, 2)`.
+- Screenshots: `go build -tags server` serves the app over HTTP (`WAILS_SERVER_PORT`), so Playwright can shoot it (installed Edge, no download). Use viewport shots for modal dialogs. Native capture of WebView2 needs `PrintWindow(h, hdc, 2)`. The CSP also blocks Playwright `addStyleTag`; stage via CSSOM (`el.style.x = …` in `page.evaluate`). The fake build reports `0.1.0-dev` unless built with `-ldflags -X …/internal/archive.Version=<tag>`.
 - A worktree without its own go.mod silently uses the parent repo's module.
 - Markdown files written by tools may get CRLF. Embedded text parsers must normalize, and tests must not double-convert.
 - A Go error returned by a bound method reaches JavaScript as `RuntimeError` whose `cause` is `json.Marshal(err)`. An error struct with exported JSON fields (`app.UIError`: `code`, `lock`) therefore arrives structured; the frontend reads `e.cause.code` (`isLocked` in `api.ts`).

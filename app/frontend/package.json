@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc",
     "screenshots": "node scripts/screenshots.mjs",
+    "screenshots:media": "node scripts/screenshots-media.mjs",
     "test": "node scripts/unit.mjs"
   },
   "dependencies": {

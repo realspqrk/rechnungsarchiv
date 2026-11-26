@@ -1,0 +1,175 @@
+{
+  "title": "Rechnungsarchiv media kit",
+  "generator": "app/frontend/scripts/screenshots-media.mjs (npm run screenshots:media)",
+  "appVersion": "1.1.0",
+  "commit": "335e5b6",
+  "generated": "2026-11-26T09:13:43.061Z",
+  "locale": "de-AT",
+  "demo": {
+    "company": "Musterfirma GmbH",
+    "archive": "D:\\Buchhaltung\\Archiv",
+    "folder": "D:\\Buchhaltung\\Rechnungen\\2026-11 Eingangsrechnungen"
+  },
+  "shots": [
+    {
+      "id": "SM-01",
+      "file": "sm-01-focus.png",
+      "variant": "focus",
+      "screen": "Start: Neues Archiv anlegen, Firma und Archivordner ausgefüllt",
+      "scenario": "RA_FAKE=start (sample data, no real timestamp service)",
+      "staging": "Firma typed; archive folder D:\\Buchhaltung\\Archiv set in the path box (the native folder picker cannot be driven)",
+      "selector": "section[aria-labelledby=\"neu\"]",
+      "viewport": {
+        "width": 600,
+        "height": 1000
+      },
+      "scale": 3,
+      "width": 1800,
+      "height": 1788
+    },
+    {
+      "id": "SM-01",
+      "file": "sm-01-full.png",
+      "variant": "full",
+      "screen": "Start: Neues Archiv anlegen, Firma und Archivordner ausgefüllt",
+      "scenario": "RA_FAKE=start (sample data, no real timestamp service)",
+      "staging": "Firma typed; archive folder D:\\Buchhaltung\\Archiv set in the path box (the native folder picker cannot be driven)",
+      "selector": null,
+      "viewport": {
+        "width": 1280,
+        "height": 860
+      },
+      "scale": 2,
+      "width": 2560,
+      "height": 1720
+    },
+    {
+      "id": "SM-02",
+      "file": "sm-02-focus.png",
+      "variant": "focus",
+      "screen": "Einstellungen: Zeitstempel-Dienst Mensatek, Zugangsdaten gespeichert (Passwort maskiert)",
+      "scenario": "RA_FAKE=leer (sample data, no real timestamp service)",
+      "staging": "sample user 'musterfirma'; password field shows a masked dummy value (not sent anywhere)",
+      "selector": "section[aria-labelledby=\"s-ts\"]",
+      "viewport": {
+        "width": 600,
+        "height": 1000
+      },
+      "scale": 3,
+      "width": 1800,
+      "height": 1533
+    },
+    {
+      "id": "SM-02",
+      "file": "sm-02-full.png",
+      "variant": "full",
+      "screen": "Einstellungen: Zeitstempel-Dienst Mensatek, Zugangsdaten gespeichert (Passwort maskiert)",
+      "scenario": "RA_FAKE=leer (sample data, no real timestamp service)",
+      "staging": "sample user 'musterfirma'; password field shows a masked dummy value (not sent anywhere)",
+      "selector": null,
+      "viewport": {
+        "width": 1280,
+        "height": 860
+      },
+      "scale": 2,
+      "width": 2560,
+      "height": 2332
+    },
+    {
+      "id": "SM-03",
+      "file": "sm-03-focus.png",
+      "variant": "focus",
+      "screen": "Übersicht: leeres Archiv mit Drop-Zone „Ordner mit Rechnungen hierher ziehen“",
+      "scenario": "RA_FAKE=leer (sample data, no real timestamp service)",
+      "staging": null,
+      "selector": "#dropzone",
+      "viewport": {
+        "width": 600,
+        "height": 1000
+      },
+      "scale": 3,
+      "width": 1800,
+      "height": 909
+    },
+    {
+      "id": "SM-03",
+      "file": "sm-03-full.png",
+      "variant": "full",
+      "screen": "Übersicht: leeres Archiv mit Drop-Zone „Ordner mit Rechnungen hierher ziehen“",
+      "scenario": "RA_FAKE=leer (sample data, no real timestamp service)",
+      "staging": null,
+      "selector": null,
+      "viewport": {
+        "width": 1280,
+        "height": 860
+      },
+      "scale": 2,
+      "width": 2560,
+      "height": 1720
+    },
+    {
+      "id": "SM-04",
+      "file": "sm-04-focus.png",
+      "variant": "focus",
+      "screen": "Ordner archivieren: Vorschau vor dem Archivieren (Ordner, Dateianzahl, Aufbewahrung 7 Jahre)",
+      "scenario": "RA_FAKE=leer (sample data, no real timestamp service)",
+      "staging": "archive dialog opened via raDebug.archiveFolder(\"D:\\Buchhaltung\\Rechnungen\\2026-11 Eingangsrechnungen\") instead of drag & drop",
+      "selector": "dialog[open]",
+      "viewport": {
+        "width": 600,
+        "height": 1000
+      },
+      "scale": 3,
+      "width": 1800,
+      "height": 1698
+    },
+    {
+      "id": "SM-04",
+      "file": "sm-04-full.png",
+      "variant": "full",
+      "screen": "Ordner archivieren: Vorschau vor dem Archivieren (Ordner, Dateianzahl, Aufbewahrung 7 Jahre)",
+      "scenario": "RA_FAKE=leer (sample data, no real timestamp service)",
+      "staging": "archive dialog opened via raDebug.archiveFolder(\"D:\\Buchhaltung\\Rechnungen\\2026-11 Eingangsrechnungen\") instead of drag & drop",
+      "selector": null,
+      "viewport": {
+        "width": 1280,
+        "height": 860
+      },
+      "scale": 2,
+      "width": 2560,
+      "height": 1720
+    },
+    {
+      "id": "SM-05",
+      "file": "sm-05-focus.png",
+      "variant": "focus",
+      "screen": "Ordner archivieren: fertig, Zeitgestempelt",
+      "scenario": "RA_FAKE=leer (sample data, no real timestamp service)",
+      "staging": "as sm-04, then \"Archivieren\"; the sample-data service returns a qualified Mensatek stamp, no real timestamp is bought",
+      "selector": "dialog[open]",
+      "viewport": {
+        "width": 600,
+        "height": 1000
+      },
+      "scale": 3,
+      "width": 1800,
+      "height": 945
+    },
+    {
+      "id": "SM-05",
+      "file": "sm-05-full.png",
+      "variant": "full",
+      "screen": "Ordner archivieren: fertig, Zeitgestempelt",
+      "scenario": "RA_FAKE=leer (sample data, no real timestamp service)",
+      "staging": "as sm-04, then \"Archivieren\"; the sample-data service returns a qualified Mensatek stamp, no real timestamp is bought",
+      "selector": null,
+      "viewport": {
+        "width": 1280,
+        "height": 860
+      },
+      "scale": 2,
+      "width": 2560,
+      "height": 1720
+    }
+  ]
+}
