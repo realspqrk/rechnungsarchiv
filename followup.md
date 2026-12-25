@@ -9,6 +9,10 @@
 
 ## Owner tasks
 - **Provider recommendation stays Mensatek** (owner, 2026-11-18): DGN and GLOBALTRUST are not pursued. The README guides through the Spanish customer area (browser translation, DeepL). Real-world proof done 2026-11-18 (see Ablagen 0001/0002 in tmp/echttest-archiv); providers.json holds the confirmed policy OID 0.4.0.2023.1.1 and accuracy 1 s.
+- **German-language providers next to Mensatek (owner wish 2026-12-25: "mensatek + 1 or 2 german options"):** research in `docs/research/08-qtsp-preise.md`. Order:
+  1. **GLOBALTRUST** (AT): technically ready (AT list verified, HTTP Basic answers on `:10080`, entry exists as `hidden`). Needs: an offer for 100 stamps/year (a 2023 page says EUR 20) and one real stamp, then un-hide + README.
+  2. **DGN** (DE): 5 stamps/month free. Needs: an account (does it accept Austrian companies?), and **XML signature method `xmldsig-more#sha256-rsa-MGF1` (RSA-PSS)** for the DE trusted list; goxmldsig v1.6.1 rejects it, so DGN stamps could never show as qualified. Verifier change: full test set per AGENTS.md. Then provider entry (`https://zeitstempel.dgn.de/tss`, basic), DE bootstrap, real stamp.
+  3. Reserve: **Namirial** (IT, German shop, 100 for EUR 25, never expire), but its own guide limits the stamps to its FirmaCerta software; get written permission first.
 - **Export check online (decided 2026-11-18):** with network the export's own check runs online, so its Archivprotokolle say "qualifiziert" for fresh stamps; an offline re-check of the export says "unbestätigt" until the provider's country publishes a newer list (the reason is stated in PDF, CLI and GUI). Revisit if auditors report confusion.
 - **Only Mensatek is offered (owner, 2026-11-19):** Disig, Namirial, Aruba and GLOBALTRUST are `hidden` in providers.json (known, verified, not selectable for new setups). Offer one again only after a real-world stamp with it (Aruba: confirm the RFC 3161 endpoint; Disig: endpoint comes with the access certificate). Requests come in via GitHub issues ("Weitere Anbieter? Melden Sie sich").
 - **Acceptance route (ADR-0007):**

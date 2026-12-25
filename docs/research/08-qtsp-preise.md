@@ -71,3 +71,31 @@ Sources:
 - <https://trustservices.swisscom.com/en/products/service-packages>
 - <https://qtsa.eu/>
 - DE trusted list: <https://tl.bundesnetzagentur.de/TL-DE.xml>
+
+## Update 2026-12-25: re-check of German-speaking providers
+
+Trigger: the owner's Google search "eidas timestamp kaufen". Checked: all granted QTST providers on the EU trusted lists (147 entries; the BG, HU and PL lists did not load in that run), provider pages, DGN's terms and setup guide.
+
+| Provider | Result |
+|---|---|
+| **DGN (DE)** | Best German-language candidate. 5 stamps/month free, 6-99 at EUR 0.09, no minimum, 4 weeks' notice. Registration open to companies, authorities and private persons. `granted` on the DE list. Endpoint from DGN's Adobe guide: `https://zeitstempel.dgn.de/tss`; an anonymous request returns `401`, `WWW-Authenticate: Basic`. The terms (2017) require SEPA direct debit for the Standard tariff. **Open:** acceptance of Austrian companies (no page excludes or confirms it), token policy OID, a real stamp. |
+| **GLOBALTRUST (AT)** | Second German-language candidate. Product page: 1,000 for EUR 185/year, unused stamps expire at year end; an own page dated 2023-04-14 also lists "100 time stamps/year: 20 euros" as the minimum. Order form in German, Austria preselected, individual offer. HTTP Basic confirmed on ports 10080 and 13080 (anonymous request, 401). **Open:** is the EUR 20 tier still sold; a real stamp. |
+| A-Trust (AT) | Unchanged: businesses via sales, no price. |
+| AlfaTrust / qtsa.eu (RO) | German sales page, but smallest package 6,000 for EUR 250. The page now says 12 months' validity (search snippet: 24). |
+| Namirial (IT) | German shop; 100 for EUR 25, never expire, activation within 90 days. HTTP Basic confirmed (401). Its Italian purchase guide (2022) limits the stamps to its own FirmaCerta software. Reserve only. |
+| Netlock (HU) | RFC 3161 through a personal URL; English/Hungarian only; prices only in the app. |
+| ProofSnap (UAE) | Browser extension for web captures, stamps from Disig, USD 2.50-5 each, 12 months. No RFC 3161 endpoint. |
+| Universign, Certigna (FR), Global Trusted Sign (PT), Lleida.net (ES) | Small packs (about EUR 36-39 per 100; Lleida.net from EUR 0.03 each), no German. |
+| Sellat (ES), DataLegale (IT), StampR (BG) | EUR 3 to 6.80 per single stamp. No plain RFC 3161 endpoint documented. Resellers of FNMT-RCM / unnamed / B-Trust. |
+| Utimaco, SIGN8, D-Trust, exceet, Netcetera (DE) | `granted` on the DE list. Utimaco: RFC 3161, sales contact, no price. SIGN8, D-Trust: no self-service timestamp offer found. exceet: site not readable. Netcetera: not checked. |
+| SSLplus, primesign (AT), Signius, secrypt (DE) | Integrators or signature vendors; no self-service timestamp price. |
+| SK ID Solutions (EE) | from EUR 3,600/month. |
+| Mensatek (ES) | Unchanged: from EUR 10, credits never expire, 1 credit per stamp; website ES/EN. |
+
+**Technical check:** the DE trusted list is signed with `xmldsig-more#sha256-rsa-MGF1` (RSA-PSS), which goxmldsig v1.6.1 rejects. Until that is supported, DGN stamps cannot be confirmed as qualified by our verifier. The AT list (GLOBALTRUST) verifies.
+
+**Consequence:** Mensatek remains the only proven provider. Candidates in this order: GLOBALTRUST (technically ready), DGN (needs the RSA-PSS change), Namirial (reserve).
+
+Law: EU-wide recognition of qualified timestamps is now Art. 24a(6) eIDAS (Art. 41(3) was deleted by Regulation (EU) 2024/1183).
+
+Sources: <https://www.dgn.de/dgn-zeitstempeldienst/>, <https://www.dgn.de/support/article/dgn-zeitstempeldienst-in-adobe-acrobat-pro-verwenden/>, <https://www.dgn.de/support/wp-content/uploads/sites/2/2017/09/027_dgnNutzungsbedingungen_dgnZeitstempeldienst.pdf>, <https://tl.bundesnetzagentur.de/TL-DE.xml>, <https://qtsa.eu/purchase/>, <https://www.namirial.global/timestamps>, <https://netlock.com/qualified-timestamp>, <https://sellat.app/precios>, <https://datalegale.it/de/packages>, <https://stampr.eu/de/stamp>, <https://timestamping.skidsolutions.eu/>, <https://www.mensatek.com/en/precios.php>
