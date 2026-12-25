@@ -1,4 +1,4 @@
-import "./fonts.css";
+import "./spqrk.css";
 import "./style.css";
 
 import { api, errMsg, Events, OrdnerWartet, StatusGeaendert } from "./api";

@@ -4,6 +4,8 @@
 1. [Owner tasks](#owner-tasks)
 2. [Deferred features (cut from v1, revisit on demand)](#deferred-features-cut-from-v1-revisit-on-demand)
 3. [Code health](#code-health)
+4. [Corporate identity](#corporate-identity-2026-12-25)
+5. [Social media screenshots](#social-media-screenshots-linkedin-series-requested-2026-11-19)
 
 ## Owner tasks
 - **Provider recommendation stays Mensatek** (owner, 2026-11-18): DGN and GLOBALTRUST are not pursued. The README guides through the Spanish customer area (browser translation, DeepL). Real-world proof done 2026-11-18 (see Ablagen 0001/0002 in tmp/echttest-archiv); providers.json holds the confirmed policy OID 0.4.0.2023.1.1 and accuracy 1 s.
@@ -41,6 +43,13 @@
 - **Overview banner "Einrichtung fortsetzen"** (visual review 1.0.2): the main screen hides the setup banner once a provider is chosen, even if credentials are missing (e.g. after a PC change; credentials live in the old PC's credential store). Needs `Status` to carry the credential state (`settingsOf` logic) and a banner in `overview.ts`.
 - **Wording on main surfaces** (visual review 1.0.2): footer and settings say "Prüfwert"; AGENTS.md wants it in details only. Proposal: "Prüfsumme der Ablage" on main surfaces; read-only banner "Das Archiv bleibt unverändert. Es werden keine Zeitstempel geholt."
 - **settings.json across processes** (code review 1.0.2): GUI and CLI writing `recent` at the same moment can drop one entry (last rename wins; temp files are unique). A cross-process lock is not worth it yet.
+
+## Corporate identity (2026-12-25)
+Source: vault entries "Regel: Corporate Identity SPQRK" and "Technik: Corporate Identity SPQRK" (spqrk.at, collection Social & Marke).
+- BackupOnShutdown (app and website) still has the old blue; nothing changed there.
+- Vault entry 18 "PhraseVault Logo" describes the old logo and an old command. Archive or replace it (owner decides).
+- `docs/media/` (SM-01 to SM-05) still shows the 1.1.0 window; refresh after the v1.2.0 tag (playbooks/release.md). SM-28 is `app/build/appicon.png`.
+- Dark theme: values are in the vault entry; the app stays light only (owner, 2026-12-25).
 
 ## Social media screenshots (LinkedIn series, requested 2026-11-19)
 **Request from Gerhard's social bot (SPQRK social posts), approved by Gerhard 2026-11-19. Media only: do not change product behaviour, UI texts or features for this.** Replaces the shorter list from earlier the same day.

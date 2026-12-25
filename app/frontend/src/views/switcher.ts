@@ -7,26 +7,21 @@ import { api, errMsg, list, type Status } from "../api";
 import { clear, h, icon } from "../dom";
 import { app, hold, navigate, NEW_ARCHIVE_ROUTE, release } from "../state";
 import { openArchiveFolder } from "../actions";
-import { button, pathText, toast } from "../ui";
+import { button, group, pathText, setting, toast } from "../ui";
 
 export function archiveCard(s: Status): HTMLElement {
-  return h(
-    "section",
-    { class: "card card--form", "aria-labelledby": "s-archiv" },
-    h("div", { class: "card__head" }, h("h2", { id: "s-archiv", class: "card__title card__title--17" }, "Archiv"), switcher(s)),
-    h("span", { class: "field__label", id: "s-ordner" }, "Archivordner"),
-    h(
-      "div",
-      { class: "path-row" },
-      h("span", { class: "path-box mono", "aria-labelledby": "s-ordner" }, pathText(s.archive.dir)),
-      button("Im Explorer öffnen", async () => {
-        try {
-          await api.OpenFolder(s.archive.dir);
-        } catch (e) {
-          toast(errMsg(e), "error");
-        }
-      }),
-    ),
+  const open = button("Im Explorer öffnen", async () => {
+    try {
+      await api.OpenFolder(s.archive.dir);
+    } catch (e) {
+      toast(errMsg(e), "error");
+    }
+  });
+  return group(
+    "s-archiv",
+    "Archiv",
+    null,
+    setting("Archivordner", h("span", { class: "mono" }, pathText(s.archive.dir)), [open, switcher(s)], { auto: true }),
     h(
       "p",
       { class: "info-line info-line--warn" },
@@ -84,7 +79,7 @@ function switcher(s: Status): HTMLElement {
     "button",
     { type: "button", id: "archiv-wechseln", class: "btn btn--secondary switcher__btn", "aria-haspopup": "menu", "aria-expanded": "false", "aria-controls": "archiv-menu" },
     "Archiv wechseln",
-    icon("chevronDown", 18, 2, "switcher__chevron"),
+    icon("chevronDown", 16, 2, "switcher__chevron"),
   );
 
   const focusItem = (i: number) => items[(i + items.length) % items.length]?.focus();

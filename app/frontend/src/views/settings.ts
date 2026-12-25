@@ -6,7 +6,7 @@ import { api, errMsg, list, type Provider, type Settings, type Status } from "..
 import { h, icon } from "../dom";
 import { country, date } from "../fmt";
 import { acceptStatus, app, rerender } from "../state";
-import { button, pathText, setPath, subHeader, toast } from "../ui";
+import { button, group, pathText, setPath, setting, subHeader, toast } from "../ui";
 import { withLock } from "../actions";
 import { settleOpeningQuestion } from "../dialogs/pending";
 import { archiveCard } from "./switcher";
@@ -53,23 +53,23 @@ function build(s: Settings, providers: Provider[]): HTMLElement {
 
   const retention = h(
     "select",
-    { id: "frist", class: "input input--select input--max" },
+    { id: "frist", class: "input" },
     ...list(s.retentionOptions).map((o) => h("option", { value: String(o.years), selected: o.years === s.retentionDefault }, o.label)),
   );
   retention.addEventListener("change", () => void save(() => api.SetSettings({ company: null, retentionDefault: Number(retention.value), providerId: null })));
 
-  const companySection = h(
-    "section",
-    { class: "card card--form", "aria-labelledby": "s-firma" },
-    h("h2", { id: "s-firma", class: "card__title card__title--17" }, "Firma und Aufbewahrung"),
-    h("div", { class: "field" }, h("label", { for: "firma", class: "field__label" }, "Firma"), company),
-    h("div", { class: "field" }, h("label", { for: "frist", class: "field__label" }, "Aufbewahrung für neue Ablagen"), retention),
+  const companySection = group(
+    "s-firma",
+    "Firma und Aufbewahrung",
+    null,
+    setting("Firma", null, company, { id: "firma" }),
+    setting("Aufbewahrung für neue Ablagen", null, retention, { id: "frist" }),
   );
 
   // --- Zeitstempel-Dienst ---------------------------------------------------
   const current = providers.find((p) => p.id === s.providerId) ?? null;
   const badge = h("span", { class: "badge", role: "status" });
-  const stateHint = h("p", { class: "hint m0" });
+  const stateHint = h("span");
   const showState = (next: Settings) => {
     const st = serviceState(next, current);
     badge.className = `badge badge--${st.tone}`;
@@ -85,7 +85,7 @@ function build(s: Settings, providers: Provider[]): HTMLElement {
 
   const select = h(
     "select",
-    { id: "tsa-anbieter", class: "input input--select input--max" },
+    { id: "tsa-anbieter", class: "input" },
     current ? null : h("option", { value: "", selected: true }, "Bitte wählen …"),
     ...providers.map((p) =>
       h("option", { value: p.id, selected: p.id === s.providerId }, `${p.name} (${country(p.country)})${p.recommended ? " · empfohlen" : ""}`),
@@ -112,13 +112,12 @@ function build(s: Settings, providers: Provider[]): HTMLElement {
       }
     }, "link", { "aria-label": aria });
 
-  const tsSection = h(
-    "section",
-    { class: "card card--form", "aria-labelledby": "s-ts" },
-    h("div", { class: "card__head" }, h("h2", { id: "s-ts", class: "card__title card__title--17" }, "Zeitstempel-Dienst"), badge),
-    h("div", { class: "field" }, h("label", { for: "tsa-anbieter", class: "field__label" }, "Anbieter"), select),
-    current ? credentialFields(current, s, save, showState, session) : null,
-    stateHint,
+  const tsSection = group(
+    "s-ts",
+    "Zeitstempel-Dienst",
+    badge,
+    setting("Anbieter", stateHint, select, { id: "tsa-anbieter" }),
+    ...(current ? credentialFields(current, s, save, showState, session) : []),
     h(
       "div",
       { class: "link-row" },
@@ -142,7 +141,7 @@ function build(s: Settings, providers: Provider[]): HTMLElement {
     h(
       "main",
       { class: "page page--settings" },
-      h("p", { class: "muted small m0 autosave" }, "Änderungen werden sofort gespeichert. ", saved),
+      h("p", { class: "muted small m0" }, "Änderungen werden sofort gespeichert. ", saved),
       companySection,
       tsSection,
       archiveCard(app.status as Status),
@@ -163,7 +162,7 @@ function credentialFields(
   save: (fn: () => Promise<Settings>) => Promise<Settings | null>,
   showState: (next: Settings) => void,
   session: number,
-): HTMLElement {
+): HTMLElement[] {
   const c = s.credentials;
   const stored = c.hasPassword ? "gespeichert" : "";
   const user = h("input", { id: "tsa-user", type: "text", class: "input", value: c.user, autocomplete: "username" });
@@ -171,7 +170,7 @@ function credentialFields(
   const p12Pass = h("input", { id: "p12-pass", type: "password", class: "input", placeholder: stored, autocomplete: "new-password" });
   const url = h("input", { id: "tsa-url", type: "url", class: "input", value: c.url, placeholder: "https://…", inputmode: "url" });
   let p12Path = c.p12Path;
-  const p12Box = h("span", { class: "path-box mono" }, p12Path ? pathText(p12Path) : "Noch nicht gewählt");
+  const p12Box = h("span", { class: "mono" }, p12Path ? pathText(p12Path) : "Noch nicht gewählt");
 
   const edits = { pass: 0, p12: 0 };
   pass.addEventListener("input", () => edits.pass++);
@@ -206,55 +205,27 @@ function credentialFields(
 
   const rows: HTMLElement[] = [];
   if (p.auth === "clientcert") {
+    const pick = button("Auswählen …", async () => {
+      try {
+        const picked = await api.PickP12();
+        if (picked) {
+          p12Path = picked;
+          setPath(p12Box, picked);
+          await store();
+        }
+      } catch (e) {
+        toast(errMsg(e), "error");
+      }
+    }, "secondary", { "aria-describedby": "l-p12" });
     rows.push(
-      h(
-        "div",
-        { class: "field-row field-row--end" },
-        h(
-          "div",
-          { class: "field field--grow2" },
-          h("span", { class: "field__label", id: "l-p12" }, "Zugangszertifikat (.p12)"),
-          h(
-            "div",
-            { class: "path-row" },
-            p12Box,
-            button("Auswählen …", async () => {
-              try {
-                const picked = await api.PickP12();
-                if (picked) {
-                  p12Path = picked;
-                  setPath(p12Box, picked);
-                  await store();
-                }
-              } catch (e) {
-                toast(errMsg(e), "error");
-              }
-            }, "secondary", { "aria-describedby": "l-p12" }),
-          ),
-        ),
-        h("div", { class: "field field--grow1" }, h("label", { for: "p12-pass", class: "field__label" }, "Zertifikatspasswort"), p12Pass),
-      ),
+      setting("Zugangszertifikat (.p12)", p12Box, pick, { labelId: "l-p12", auto: true }),
+      setting("Zertifikatspasswort", null, p12Pass, { id: "p12-pass" }),
     );
   } else {
-    rows.push(
-      h(
-        "div",
-        { class: "field-row" },
-        h("div", { class: "field field--half" }, h("label", { for: "tsa-user", class: "field__label" }, "Benutzer"), user),
-        h("div", { class: "field field--half" }, h("label", { for: "tsa-pass", class: "field__label" }, "Passwort"), pass),
-      ),
-    );
+    rows.push(setting("Benutzer", null, user, { id: "tsa-user" }), setting("Passwort", null, pass, { id: "tsa-pass" }));
   }
   if (p.urlFromContract) {
-    rows.push(
-      h(
-        "div",
-        { class: "field" },
-        h("label", { for: "tsa-url", class: "field__label" }, "Adresse des Dienstes (laut Vertrag)"),
-        url,
-        h("div", { class: "hint" }, "Diese Adresse nennt Ihnen der Anbieter mit dem Vertrag."),
-      ),
-    );
+    rows.push(setting("Adresse des Dienstes (laut Vertrag)", "Diese Adresse nennt Ihnen der Anbieter mit dem Vertrag.", url, { id: "tsa-url" }));
   }
-  return h("div", { class: "cred" }, ...rows);
+  return rows;
 }

@@ -12,6 +12,8 @@
 9. [CLI (cmd/rechnungsarchiv)](#cli-cmdrechnungsarchiv)
 10. [Verification, stamping, export (internal/verify, internal/stamp, internal/export)](#verification-stamping-export-internalverify-internalstamp-internalexport)
 
+Playbooks: [release](playbooks/release.md) (signed Windows release) · [review-round](playbooks/review-round.md) (review with other models) · [trust-pins](playbooks/trust-pins.md)
+
 ## Environment (Windows / Git Bash)
 - Git Bash has no `strings`, so an empty `strings | grep` over a binary proves nothing. Scan release files with `go run ./internal/tools/leakcheck -artifacts <files>`, which also reads the ZIPs inside the Setup, as text and UTF-16. Velopack's stubs contain `C:\Users\runneradmin\…` paths from Velopack's CI, not ours.
 - `gh api /path` in Git Bash: MSYS rewrites the leading `/` into `C:/Program Files/Git/...`. Use `MSYS_NO_PATHCONV=1 gh api licenses/apache-2.0` (no leading slash).
@@ -109,6 +111,7 @@
 - No navigation hook on Windows. "No remote navigation" = CSP meta (prod only) + link click guard + `window.open` disabled + external URLs only from fixed Go lists.
 - The CSP needs `style-src 'self'`: no inline style attributes, use classes.
 - File drop: only elements with `data-file-drop-target` fire `WindowFilesDropped`. A cancelled dialog returns the error "cancelled by user" (map it to "").
+- Look and icon: `src/spqrk.css` (house kit) and `scripts/icons.mjs` are copied verbatim into the vault entry "Technik: Corporate Identity SPQRK" (spqrk.at, collection Social & Marke). Change one, change the other. `src/logo.svg` is drawn for 32 px; show it at 32 px only.
 - Screenshots: `go build -tags server` serves the app over HTTP (`WAILS_SERVER_PORT`), so Playwright can shoot it (installed Edge, no download). Use viewport shots for modal dialogs. Native capture of WebView2 needs `PrintWindow(h, hdc, 2)`. The CSP also blocks Playwright `addStyleTag`; stage via CSSOM (`el.style.x = …` in `page.evaluate`). The fake build reports `0.1.0-dev` unless built with `-ldflags -X …/internal/archive.Version=<tag>`.
 - A worktree without its own go.mod silently uses the parent repo's module.
 - Markdown files written by tools may get CRLF. Embedded text parsers must normalize, and tests must not double-convert.

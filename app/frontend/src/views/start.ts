@@ -6,7 +6,7 @@ import { api, errMsg, list } from "../api";
 import { h, icon } from "../dom";
 import { app } from "../state";
 import { openArchiveFolder, switchArchive } from "../actions";
-import { button, pathText, setPath, toast } from "../ui";
+import { button, logo, pathText, setPath, toast } from "../ui";
 import { openDisclaimerDialog } from "../dialogs/about";
 
 /** While Go opens and checks an archive folder (large archives take a
@@ -18,7 +18,7 @@ export function renderOpening(dir: string, title: string): HTMLElement {
     h(
       "div",
       { class: "start__inner start__inner--narrow" },
-      h("div", { class: "brand brand--large" }, icon("logo", 34, 1.8, "brand__logo"), h("h1", { class: "brand__name" }, "Rechnungsarchiv")),
+      h("div", { class: "brand brand--large" }, logo(), h("h1", { class: "brand__name" }, "Rechnungsarchiv")),
       h(
         "section",
         { class: "card card--start", role: "status", "aria-live": "polite" },
@@ -93,7 +93,7 @@ export function renderStart(back = false): HTMLElement {
       "div",
       { class: back ? "start__inner start__inner--narrow" : "start__inner" },
       back ? h("a", { href: "#/einstellungen", class: "back-link back-link--start", id: "zurueck" }, icon("back", 18, 2), "Zurück zu den Einstellungen") : null,
-      h("div", { class: "brand brand--large" }, icon("logo", 34, 1.8, "brand__logo"), h("h1", { class: "brand__name" }, "Rechnungsarchiv")),
+      h("div", { class: "brand brand--large" }, logo(), h("h1", { class: "brand__name" }, "Rechnungsarchiv")),
       h("p", { class: "lead-muted" }, "Archiviert Rechnungsordner auf diesem Computer so, dass spätere Veränderungen an den Ablagen erkennbar sind. Ihre Rechnungen verlassen den Computer nicht."),
       h(
         "div",

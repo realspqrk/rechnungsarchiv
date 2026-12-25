@@ -45,7 +45,6 @@ export function clear(el: Element): void {
 
 // Icons: fixed path data (constants, not data from the core).
 const ICONS: Record<string, string[]> = {
-  logo: ["rect:3,4,18,5,1", "M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9", "M10 13h4"],
   check: ["M5 12l4 4 10-10"],
   cross: ["M6 6l12 12M18 6L6 18"],
   clock: ["circle:12,12,9", "M12 7v5l3 2"],

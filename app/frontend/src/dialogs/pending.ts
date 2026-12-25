@@ -6,7 +6,7 @@ import { api, errMsg, type Status } from "../api";
 import { h } from "../dom";
 import { n } from "../fmt";
 import { acceptStatus, app, kickFolders, rerender } from "../state";
-import { button, openDialog } from "../ui";
+import { button, dialogContent, dialogHead, openDialog } from "../ui";
 import { reportStamp, withLock } from "../actions";
 import { archiveDialogOpen } from "./archive";
 
@@ -162,10 +162,9 @@ function ask(s: Status): void {
     );
   }
   dlg.body.append(
-    h(
-      "div",
-      { class: "dialog__content" },
-      h("h1", { id: "frage-title", class: "dialog__title" }, "Ausstehende Zeitstempel"),
+    dialogHead("frage-title", "Ausstehende Zeitstempel"),
+    dialogContent(
+      "frage-title",
       h("p", { class: "m0" }, "In diesem Archiv ist noch etwas offen:"),
       h("ul", { class: "due-list" }, ...items),
       h("p", { class: "m0" }, h("strong", null, "Empfehlung: jetzt holen."), " Bis dahin bleiben diese Ablagen „ausstehend“."),

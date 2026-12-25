@@ -269,9 +269,9 @@ type rgb [3]uint8
 
 var (
 	black  = rgb{0, 0, 0}
-	gray   = rgb{95, 99, 104}
-	rule   = rgb{214, 217, 214}
-	stripe = rgb{243, 245, 243}
+	gray   = rgb{79, 95, 114} // house neutrals, app/frontend/src/spqrk.css
+	rule   = rgb{206, 213, 222}
+	stripe = rgb{242, 245, 250}
 )
 
 type layouter struct {

@@ -5,7 +5,7 @@ import { clear, h, icon } from "../dom";
 import { bytes, date, dateTimeSeconds, n, plural, seq } from "../fmt";
 import { acceptStatus, app, navigate } from "../state";
 import { PROBLEM_TEXT, QUAL, REASON_RESULT, REASON_SHORT, STATE } from "../text";
-import { button, openDialog, pathText, toast, type DialogHandle } from "../ui";
+import { button, dialogContent, dialogHead, openDialog, pathText, toast, type DialogHandle } from "../ui";
 import { refreshStatus, withLock } from "../actions";
 
 let openNow = false;
@@ -40,12 +40,12 @@ function confirmStep(dlg: DialogHandle, p: Preview): void {
   const problems = list(p.problems);
   let retentionYears = p.retentionDefault;
 
-  const year = h("select", { id: "belegjahr", class: "input input--select" }, ...years.map((y) => h("option", { value: String(y), selected: y === p.suggestedYear }, String(y))));
+  const year = h("select", { id: "belegjahr", class: "input" }, ...years.map((y) => h("option", { value: String(y), selected: y === p.suggestedYear }, String(y))));
 
   const retentionText = h("span", { class: "strong-text" });
   const retentionSelect = h(
     "select",
-    { id: "aufbewahrung", class: "input input--select input--inline", "aria-label": "Aufbewahrung" },
+    { id: "aufbewahrung", class: "input input--inline", "aria-label": "Aufbewahrung" },
     ...list(p.retentionOptions).map((o) => h("option", { value: String(o.years), selected: o.years === retentionYears }, o.label)),
   );
   const retentionEdit = h("div", { class: "retention-edit", hidden: true }, h("label", { for: "aufbewahrung", class: "sr-only" }, "Aufbewahrung"), retentionSelect);
@@ -132,14 +132,13 @@ function confirmStep(dlg: DialogHandle, p: Preview): void {
 
   clear(dlg.body);
   dlg.body.append(
-    h(
-      "div",
-      { class: "dialog__content" },
+    dialogHead("dlg-title", "Ordner archivieren"),
+    dialogContent(
+      "dlg-title",
       h(
         "div",
         null,
-        h("h1", { id: "dlg-title", class: "dialog__title" }, "Ordner archivieren"),
-        h("div", { class: "mono mono--small muted mt4 break" }, pathText(p.folder)),
+        h("div", { class: "mono mono--small muted break" }, pathText(p.folder)),
         // "gespeichert" only while archiving is possible; next to a problem it would be false.
         h("div", { class: "mt4" }, blocked ? `Ablage ${seq(p.nextSeq)} „${p.suggestedName}“` : `Wird als Ablage ${seq(p.nextSeq)} „${p.suggestedName}“ gespeichert.`),
       ),
@@ -186,18 +185,17 @@ function resultStep(dlg: DialogHandle, d: Deposit, warning = ""): void {
   if (d.state === STATE.stamped) {
     const qual = d.qualification === QUAL.qualified ? "Qualifizierter Zeitstempel" : "Zeitstempel";
     dlg.body.append(
-      h(
-        "div",
-        { class: "dialog__content dialog__content--done" },
+      dialogContent(
+        "dlg-title",
         h(
           "div",
           { class: "done-head" },
-          h("span", { class: "done-icon done-icon--green" }, icon("check", 24, 2.4)),
+          h("span", { class: "done-icon done-icon--green" }, icon("check", 22, 2.4)),
           h("div", null, h("h1", { id: "dlg-title", class: "dialog__title" }, "Archiviert und zeitgestempelt"), h("div", { class: "muted small" }, sub)),
         ),
         h(
           "div",
-          { class: "stamp-box" },
+          { class: "card stamp-box" },
           h("span", { class: "state--green" }, icon("check", 16, 2.4)),
           h("span", { class: "grow" }, `${qual} · ${d.provider}`),
           h("span", { class: "muted small" }, dateTimeSeconds(d.genTime)),
@@ -205,7 +203,7 @@ function resultStep(dlg: DialogHandle, d: Deposit, warning = ""): void {
         warn,
         h("p", { class: "muted small m0" }, "Tipp: Jetzt ist ein guter Zeitpunkt für die Sicherung des Archivordners."),
       ),
-      h("div", { class: "dialog__actions dialog__actions--done" }, done),
+      h("div", { class: "dialog__actions" }, done),
     );
     done.focus();
     return;
@@ -217,7 +215,7 @@ function resultStep(dlg: DialogHandle, d: Deposit, warning = ""): void {
     action = button("Jetzt einrichten", () => {
       dlg.close();
       navigate("#/einstellungen");
-    }, "amber");
+    });
   } else {
     const retry: HTMLButtonElement = button("Jetzt nachholen", async () => {
       retry.disabled = true;
@@ -240,17 +238,16 @@ function resultStep(dlg: DialogHandle, d: Deposit, warning = ""): void {
       }
       retry.disabled = false;
       retry.textContent = "Jetzt nachholen";
-    }, "amber");
+    });
     action = retry;
   }
   dlg.body.append(
-    h(
-      "div",
-      { class: "dialog__content dialog__content--done" },
+    dialogContent(
+      "dlg-title",
       h(
         "div",
         { class: "done-head" },
-        h("span", { class: "done-icon done-icon--amber" }, icon("clock", 24, 2.2)),
+        h("span", { class: "done-icon done-icon--amber" }, icon("clock", 22, 2.2)),
         h("div", null, h("h1", { id: "dlg-title", class: "dialog__title" }, "Archiviert – Zeitstempel ausstehend"), h("div", { class: "muted small" }, sub)),
       ),
       h(
@@ -262,7 +259,7 @@ function resultStep(dlg: DialogHandle, d: Deposit, warning = ""): void {
       ),
       warn,
     ),
-    h("div", { class: "dialog__actions dialog__actions--done" }, done),
+    h("div", { class: "dialog__actions" }, done),
   );
   done.focus();
 }

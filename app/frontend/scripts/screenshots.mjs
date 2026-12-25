@@ -12,6 +12,7 @@
 // that exists only with sample data.
 
 import { spawn, execFileSync } from "node:child_process";
+import { once } from "node:events";
 import { mkdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -133,39 +134,48 @@ async function waitFor(url) {
   throw new Error(`server not reachable: ${url}`);
 }
 
+async function shoot(browser, name, scenario, steps, port) {
+  const server = startServer(scenario, port);
+  try {
+    const url = `http://localhost:${port}/`;
+    await waitFor(url);
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1, locale: "de-AT", timezoneId: "Europe/Vienna" });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => console.error(`[${name}] page error:`, e.message));
+    await page.goto(url);
+    await page.waitForSelector("main");
+    if (steps) await steps(page);
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(150);
+    const file = join(outDir, `${name}.png`);
+    rmSync(file, { force: true });
+    // Modal dialogs: the backdrop covers the viewport only, so shoot the window.
+    const modal = await page.locator("dialog[open]").count();
+    await page.screenshot({ path: file, fullPage: modal === 0 });
+    console.log("wrote", file);
+    await ctx.close();
+  } finally {
+    if (server.exitCode === null) {
+      server.kill();
+      await once(server, "exit");
+    }
+  }
+}
+
 async function main() {
   execFileSync("go", ["build", "-tags", "server", "-o", exe, "./cmd/rechnungsarchiv"], { cwd: resolve(appDir, ".."), stdio: "inherit" });
   mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch({ channel: "msedge", headless: true });
-  let port = 18700;
+  // Every shot has its own server and port, so a few run side by side.
+  const queue = shots.filter(([name]) => !only || only.test(name)).map((shot, i) => [...shot, 18701 + i]);
+  const work = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) await shoot(browser, ...next);
+  };
   try {
-    for (const [name, scenario, steps] of shots) {
-      if (only && !only.test(name)) continue;
-      port++;
-      const server = startServer(scenario, port);
-      try {
-        const url = `http://localhost:${port}/`;
-        await waitFor(url);
-        const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1, locale: "de-AT", timezoneId: "Europe/Vienna" });
-        const page = await ctx.newPage();
-        page.on("pageerror", (e) => console.error(`[${name}] page error:`, e.message));
-        await page.goto(url);
-        await page.waitForSelector("main");
-        if (steps) await steps(page);
-        await page.mouse.move(0, 0);
-        await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(150);
-        const file = join(outDir, `${name}.png`);
-        rmSync(file, { force: true });
-        // Modal dialogs: the backdrop covers the viewport only, so shoot the window.
-        const modal = await page.locator("dialog[open]").count();
-        await page.screenshot({ path: file, fullPage: modal === 0 });
-        console.log("wrote", file);
-        await ctx.close();
-      } finally {
-        server.kill();
-      }
-    }
+    // Settle all of them first, so no server outlives a failed shot.
+    const done = await Promise.allSettled(Array.from({ length: 6 }, work));
+    for (const d of done) if (d.status === "rejected") throw d.reason;
   } finally {
     await browser.close();
     rmSync(exe, { force: true });

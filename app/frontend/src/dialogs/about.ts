@@ -5,7 +5,7 @@ import { api, errMsg } from "../api";
 import { h } from "../dom";
 import { renderMarkdown } from "../markdown";
 import { app } from "../state";
-import { button, openDialog, scrollCue, toast } from "../ui";
+import { button, dialogContent, dialogHead, openDialog, scrollCue, toast } from "../ui";
 
 function splitTitle(md: string): { title: string; rest: string } {
   const m = md.replace(/\r\n/g, "\n").match(/^#\s+(.+)\n/);
@@ -16,9 +16,9 @@ export function openDisclaimerDialog(): void {
   const { title, rest } = splitTitle(app.disclaimer?.markdown ?? "");
   const dlg = openDialog("hinweis-title", "wide");
   const close = button("Schließen", () => dlg.close(), "primary");
-  const content = h("div", { class: "dialog__content", "aria-labelledby": "hinweis-title" }, h("h1", { id: "hinweis-title", class: "dialog__title" }, title), renderMarkdown(rest, 0));
+  const content = dialogContent("hinweis-title", renderMarkdown(rest, 0));
   const actions = h("div", { class: "dialog__actions" }, close);
-  dlg.body.append(content, actions);
+  dlg.body.append(dialogHead("hinweis-title", title), content, actions);
   scrollCue(content, actions);
   close.focus({ preventScroll: true });
 }
@@ -26,7 +26,7 @@ export function openDisclaimerDialog(): void {
 export function openAboutDialog(): void {
   const about = app.about;
   const dlg = openDialog("ueber-title", "wide");
-  const close = button("Schließen", () => dlg.close(), "primary");
+  const close = button("Schließen", () => dlg.close());
   const project = button(["Projektseite ", h("span", { "aria-hidden": "true" }, "↗")], async () => {
     try {
       await api.OpenProject();
@@ -35,10 +35,8 @@ export function openAboutDialog(): void {
     }
   }, "link", { "aria-label": "Projektseite (öffnet den Browser)" });
 
-  const content = h(
-      "div",
-      { class: "dialog__content", "aria-labelledby": "ueber-title" },
-      h("h1", { id: "ueber-title", class: "dialog__title" }, "Über Rechnungsarchiv"),
+  const content = dialogContent(
+      "ueber-title",
       h(
         "dl",
         { class: "facts" },
@@ -46,8 +44,6 @@ export function openAboutDialog(): void {
         h("dd", { class: "mono" }, about?.version ?? ""),
         h("dt", null, "Lizenz"),
         h("dd", null, `${about?.license ?? ""} (freie Open-Source-Software; Lizenztext in der Datei LICENSE)`),
-        h("dt", null, "Schrift"),
-        h("dd", null, "IBM Plex Sans und IBM Plex Mono (SIL Open Font License 1.1)"),
       ),
       h("div", null, project),
       // The Kurzfassung paragraph is shown unchanged here (docs/haftungsausschluss.md);
@@ -76,7 +72,7 @@ export function openAboutDialog(): void {
       h("p", { class: "muted small m0" }, "SPQRK IT-Dienstleistungen · Gerhard Petermeir, BA MSc · Haag 8, 8344 Bad Gleichenberg, Österreich · office@spqrk.net · UID ATU69739438"),
     );
   const actions = h("div", { class: "dialog__actions" }, close);
-  dlg.body.append(content, actions);
+  dlg.body.append(dialogHead("ueber-title", "Über Rechnungsarchiv"), content, actions);
   scrollCue(content, actions);
   close.focus({ preventScroll: true });
 }
@@ -94,7 +90,7 @@ function support(): HTMLElement {
     }, primary ? "primary" : "secondary", { "aria-label": `${label} (öffnet den Browser)` });
   return h(
     "section",
-    { class: "support", "aria-labelledby": "support-title" },
+    { class: "card support", "aria-labelledby": "support-title" },
     h("h2", { class: "support__title", id: "support-title" }, "Rechnungsarchiv unterstützen"),
     h(
       "p",

@@ -5,7 +5,7 @@ import { h, icon } from "../dom";
 import { dateTimeShort, n, plural, seq } from "../fmt";
 import { app, rerender, acceptStatus } from "../state";
 import { findingText, QUAL, QUAL_SHORT, REASON_SHORT, STATE, UNCONFIRMED_TIP, depositTone } from "../text";
-import { banner, busy, button, lockedNote, readOnlyBadge } from "../ui";
+import { banner, busy, button, lockedNote, logo, readOnlyBadge } from "../ui";
 import { checkSummary, lastCheckText } from "../summary";
 import { confirmTakeOver, onStatusChanged, openArchiveFolder, refreshStatus, stampPending } from "../actions";
 import { openArchiveDialog } from "../dialogs/archive";
@@ -60,13 +60,13 @@ export function renderMain(): HTMLElement {
     h(
       "div",
       { class: "topbar__inner topbar__inner--main" },
-      h("div", { class: "brand brand--grow" }, icon("logo", 26, 1.8, "brand__logo"), h("span", { class: "brand__name brand__name--small" }, "Rechnungsarchiv")),
+      h("div", { class: "brand brand--grow" }, logo(), h("span", { class: "brand__name brand__name--small" }, "Rechnungsarchiv")),
       h(
         "nav",
         { class: "topbar__nav", "aria-label": "Aktionen" },
         checkBtn,
         button("Export für Betriebsprüfung", () => openExportDialog()),
-        ro ? null : h("a", { href: "#/einstellungen", class: "btn btn--secondary btn--icon", "aria-label": "Einstellungen", title: "Einstellungen" }, icon("gear", 20, 1.8)),
+        ro ? null : h("a", { href: "#/einstellungen", class: "btn btn--secondary btn--icon", "aria-label": "Einstellungen", title: "Einstellungen" }, icon("gear", 18, 1.75)),
       ),
     ),
   );
@@ -81,7 +81,7 @@ export function renderMain(): HTMLElement {
         "Nur Ansicht",
         "Nur Ansicht.",
         `In diesen Ordner kann dieser PC nicht schreiben${why}. Der Archivordner bleibt unverändert, es wird nichts gestempelt. Kontrollieren, Export und Archivprotokoll (in einen anderen Ordner) sind möglich.`,
-        button("Anderes Archiv öffnen …", () => void openArchiveFolder(), "secondary", { class: "btn--on-banner", id: "anderes-archiv" }),
+        button("Anderes Archiv öffnen …", () => void openArchiveFolder(), "secondary", { id: "anderes-archiv" }),
       ),
     );
   }
@@ -92,7 +92,7 @@ export function renderMain(): HTMLElement {
       const msg = `Das Archiv wird auf ${l.host} von ${l.user} verwendet (seit ${since}).`;
       // Only the lock: fetching timestamps stays the user's choice.
       if (await confirmTakeOver(msg, s.session)) await refreshStatus();
-    }, "secondary", { class: "btn--on-banner" });
+    });
     banners.push(
       banner(
         "amber",
@@ -115,7 +115,7 @@ export function renderMain(): HTMLElement {
         "Zeitstempel-Dienst fehlt",
         "Noch kein Zeitstempel-Dienst eingerichtet.",
         "Sie können schon archivieren. Ist ein Dienst eingerichtet, holen Sie die Zeitstempel mit „Jetzt nachholen“.",
-        h("a", { href: "#/einstellungen", class: "btn btn--primary" }, "Jetzt einrichten"),
+        h("a", { href: "#/einstellungen", class: "btn btn--secondary" }, "Jetzt einrichten"),
       ),
     );
   }
@@ -130,7 +130,7 @@ export function renderMain(): HTMLElement {
     drop = h(
       "section",
       { class: "dropzone dropzone--locked", "aria-label": "Ordner archivieren (gesperrt)", "aria-disabled": "true", id: "dropzone" },
-      icon("folderUp", 44, 1.6, "dropzone__icon"),
+      icon("folderUp", 36, 1.5, "dropzone__icon"),
       h("div", { class: "dropzone__title" }, "Ordner mit Rechnungen hierher ziehen"),
       h("div", { class: "dropzone__text" }, "Solange das Archiv auf einem anderen PC gesperrt ist, kann hier nichts archiviert werden."),
       lockedNote(),
@@ -140,7 +140,7 @@ export function renderMain(): HTMLElement {
     drop = h(
       "section",
       { class: "dropzone", "aria-label": "Ordner archivieren", "data-file-drop-target": "", id: "dropzone" },
-      icon("folderUp", 44, 1.6, "dropzone__icon"),
+      icon("folderUp", 36, 1.5, "dropzone__icon"),
       h("div", { class: "dropzone__title" }, "Ordner mit Rechnungen hierher ziehen"),
       h("div", { class: "dropzone__text" }, "Das Archiv erhält eine Kopie (Ablage) mit Prüfsumme und dem Zeitstempel eines qualifizierten EU-Dienstes. Ihr Ordner bleibt unverändert."),
       button("Ordner auswählen …", async () => {
@@ -178,7 +178,7 @@ function tiles(s: Status): HTMLElement {
   let iconName = "check";
   let main = "";
   const rest: string[] = [];
-  const add = (v: number, label: string) => v && rest.push(`${n(v)} ${label}`);
+  const add = (v: number, label: string) => v && rest.push(`${n(v)}\u00a0${label}`);
   if (c.total === 0) {
     cls = "";
     iconName = "";
@@ -211,10 +211,10 @@ function tiles(s: Status): HTMLElement {
   return h(
     "section",
     { class: "tiles", "aria-label": "Zustand des Archivs" },
-    h("div", { class: "tile tile--small" }, h("div", { class: "tile__label" }, "Ablagen"), h("div", { class: "tile__value" }, n(c.total))),
+    h("div", { class: "card tile tile--small" }, h("div", { class: "tile__label" }, "Ablagen"), h("div", { class: "tile__value" }, n(c.total))),
     h(
       "div",
-      { class: "tile" },
+      { class: "card tile" },
       h("div", { class: "tile__label" }, "Zustand"),
       h(
         "div",
@@ -224,7 +224,7 @@ function tiles(s: Status): HTMLElement {
         rest.length ? h("span", { class: "tile__rest" }, ` · ${rest.join(" · ")}`) : null,
       ),
     ),
-    h("div", { class: "tile" }, h("div", { class: "tile__label" }, "Zuletzt kontrolliert"), h("div", { class: "tile__text" }, last)),
+    h("div", { class: "card tile" }, h("div", { class: "tile__label" }, "Zuletzt kontrolliert"), h("div", { class: "tile__text" }, last)),
   );
 }
 
@@ -232,7 +232,7 @@ function table(deposits: Deposit[], ro: boolean, locked: boolean): HTMLElement {
   if (deposits.length === 0) {
     return h(
       "section",
-      { class: "card card--table card--empty", "aria-label": "Ablagen" },
+      { class: "card card--empty", "aria-label": "Ablagen" },
       h("p", null, ro || locked ? "Noch keine Ablage." : "Noch keine Ablage. Ziehen Sie einen Ordner mit Rechnungen in das Feld oben oder wählen Sie „Ordner auswählen …“."),
     );
   }
@@ -240,7 +240,7 @@ function table(deposits: Deposit[], ro: boolean, locked: boolean): HTMLElement {
   const more = deposits.length - shown.length;
   return h(
     "section",
-    { class: "card card--table", "aria-label": "Ablagen" },
+    { "aria-label": "Ablagen" },
     h(
       "div",
       { class: "table-scroll" },
@@ -342,7 +342,7 @@ function footer(): HTMLElement {
   return h(
     "footer",
     { class: "footer" },
-    icon("lock", 16, 1.8),
+    icon("lock", 14, 1.75),
     h("span", { class: "footer__text" }, "Zum Zeitstempel-Dienst gehen der Prüfwert, Ihre Anmeldung und Ihre IP-Adresse – keine Rechnung, kein Dateiname."),
     h(
       "span",
@@ -361,6 +361,6 @@ function archiveHead(s: Status): HTMLElement {
     "section",
     { class: "archive-head", "aria-label": "Geöffnetes Archiv" },
     h("h1", { class: "archive-head__title", id: "archiv-titel", tabindex: "-1" }, s.archive.company, s.archive.readOnly ? readOnlyBadge() : null),
-    h("div", { class: "archive-head__path" }, h("span", { class: "archive-head__label" }, "Archivordner"), h("span", { class: "mono mono--small break" }, s.archive.dir)),
+    h("div", { class: "archive-head__path" }, h("span", null, "Archivordner"), h("span", { class: "mono break" }, s.archive.dir)),
   );
 }

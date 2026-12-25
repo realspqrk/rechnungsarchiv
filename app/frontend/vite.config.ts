@@ -37,7 +37,7 @@ export default defineConfig({
     strictPort: true,
   },
   build: {
-    // Inline nothing as data: URIs; fonts stay separate files (CSP font-src 'self').
+    // Inline nothing as data: URIs: images stay separate files.
     assetsInlineLimit: 0,
   },
   plugins: [wails("./bindings"), contentSecurityPolicy()],

@@ -24,7 +24,7 @@ import (
 var assets embed.FS
 
 const notBuiltPage = `<!doctype html><html lang="de"><meta charset="utf-8"><title>Rechnungsarchiv</title>
-<body style="font-family:system-ui;margin:48px;color:#17201C;background:#F4F5F2">
+<body style="font-family:system-ui;margin:48px;color:#182029;background:#f2f5fa">
 <h1 style="font-size:22px">Oberfläche nicht gebaut</h1>
 <p>Bitte im Ordner <code>app</code> <code>wails3 build</code> ausführen (siehe app/README.md).</p></body></html>`
 
@@ -107,7 +107,7 @@ func Run(opts Options) error {
 		Height:           860,
 		MinWidth:         960,
 		MinHeight:        640,
-		BackgroundColour: application.NewRGB(0xF4, 0xF5, 0xF2),
+		BackgroundColour: application.NewRGB(0xF2, 0xF5, 0xFA),
 		EnableFileDrop:   true,
 		URL:              "/",
 	})

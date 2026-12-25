@@ -3,7 +3,7 @@
 import { api, errMsg, list, type ExportPlan } from "../api";
 import { clear, h } from "../dom";
 import { bytes, plural } from "../fmt";
-import { button, openDialog, pathText, setPath, toast } from "../ui";
+import { button, dialogContent, dialogHead, openDialog, pathText, setPath, toast } from "../ui";
 import { app } from "../state";
 
 export async function openExportDialog(): Promise<void> {
@@ -23,7 +23,7 @@ export async function openExportDialog(): Promise<void> {
   let pickedByUser = false;
 
   const yearSelect = (id: string, value: number) =>
-    h("select", { id, class: "input input--select" }, ...years.map((y) => h("option", { value: String(y), selected: y === value }, String(y))));
+    h("select", { id, class: "input" }, ...years.map((y) => h("option", { value: String(y), selected: y === value }, String(y))));
   const from = yearSelect("von", plan.from);
   const to = yearSelect("bis", plan.to);
   const targetBox = h("span", { class: "path-box mono", id: "ziel-wert" }, target ? pathText(target) : "Noch nicht gewählt");
@@ -92,10 +92,11 @@ export async function openExportDialog(): Promise<void> {
           } catch (e) {
             toast(errMsg(e), "error");
           }
-        }, "secondary", { class: "btn--on-green" }),
+        }, "secondary"),
       );
       for (const w of list(r.warnings)) doneBox.append(h("p", { class: "export-done__warn" }, w));
       doneBox.hidden = false;
+      doneBox.scrollIntoView({ block: "nearest" });
       clear(actions);
       const done = button("Fertig", () => dlg.close(), "primary");
       actions.append(done);
@@ -114,10 +115,9 @@ export async function openExportDialog(): Promise<void> {
 
   const mono = (t: string) => h("span", { class: "mono mono--small" }, t);
   dlg.body.append(
-    h(
-      "div",
-      { class: "dialog__content" },
-      h("h1", { id: "exp-title", class: "dialog__title" }, "Export für Betriebsprüfung"),
+    dialogHead("exp-title", "Export für Betriebsprüfung"),
+    dialogContent(
+      "exp-title",
       h(
         "div",
         { class: "field-row" },
@@ -138,8 +138,8 @@ export async function openExportDialog(): Promise<void> {
           h("li", null, mono("rechnungsarchiv.exe"), " und ", mono("PRUEFANLEITUNG.txt"), " – zum selbst Kontrollieren"),
         ),
       ),
+      doneBox,
     ),
-    doneBox,
     actions,
   );
   await update();

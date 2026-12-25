@@ -2,9 +2,10 @@
 
 import { h, icon, clear } from "./dom";
 import { errMsg } from "./api";
+import logoUrl from "./logo.svg";
 import type { Tone } from "./text";
 
-export type Variant = "primary" | "secondary" | "link" | "text" | "amber" | "plain-link" | "inline-link";
+export type Variant = "primary" | "secondary" | "link" | "text" | "plain-link" | "inline-link";
 
 export function button(
   label: string | Node | (string | Node)[],
@@ -115,6 +116,54 @@ export function openDialog(labelledBy: string, width: "narrow" | "wide" = "narro
   };
 }
 
+/**
+ * The scrolling part of a dialog. While it overflows it is a keyboard stop:
+ * the browser skips a scroll area that has controls inside, and the footer
+ * buttons are outside of it.
+ */
+export function dialogContent(labelledBy: string, ...children: (Node | null)[]): HTMLElement {
+  const el = h("div", { class: "dialog__content", role: "region", "aria-labelledby": labelledBy }, ...children);
+  const update = () => {
+    if (el.scrollHeight > el.clientHeight + 1) el.tabIndex = 0;
+    else el.removeAttribute("tabindex");
+  };
+  const watch = new ResizeObserver(update);
+  watch.observe(el);
+  for (const c of el.children) watch.observe(c);
+  return el;
+}
+
+/** Dialog header with the title the dialog is labelled by. */
+export function dialogHead(id: string, title: string): HTMLElement {
+  return h("header", { class: "dialog__head" }, h("h1", { id, class: "dialog__title" }, title));
+}
+
+/** The app mark. Drawn for 32 px (scripts/icons.mjs): never scale it. */
+export function logo(): HTMLElement {
+  return h("img", { src: logoUrl, width: 32, height: 32, alt: "", class: "brand__logo" });
+}
+
+/** A settings group: heading, then one card per setting. */
+export function group(id: string, title: string, badge: Node | null, ...children: (Node | null)[]): HTMLElement {
+  return h("section", { class: "group", "aria-labelledby": id }, h("div", { class: "group__head" }, h("h2", { id, class: "group__title" }, title), badge), ...children);
+}
+
+/** One setting: title and description left, control right. id: the control
+ * the title labels; without one the title gets labelId for aria. */
+export function setting(title: string, desc: string | Node | null, control: Node | Node[], opt: { id?: string; labelId?: string; auto?: boolean } = {}): HTMLElement {
+  return h(
+    "div",
+    { class: "card setting" },
+    h(
+      "div",
+      { class: "setting__text" },
+      opt.id ? h("label", { for: opt.id, class: "setting__title" }, title) : h("span", { id: opt.labelId, class: "setting__title" }, title),
+      desc ? h("div", { class: "setting__desc" }, desc) : null,
+    ),
+    h("div", { class: `setting__control${opt.auto ? " setting__control--auto" : ""}` }, control),
+  );
+}
+
 /** Label of a view-only archive (write-protected folder, spec §9). */
 export function readOnlyBadge(): HTMLElement {
   return h("span", { class: "badge badge--blue" }, icon("search", 14, 2.2), "Nur Ansicht");
@@ -145,8 +194,6 @@ export function scrollCue(content: HTMLElement, actions: HTMLElement): void {
   actions.classList.add("dialog__actions--cue");
   actions.prepend(cue);
   content.classList.add("dialog__content--scroll");
-  content.tabIndex = 0;
-  content.setAttribute("role", "region");
   const update = () => {
     cue.hidden = content.scrollTop + content.clientHeight >= content.scrollHeight - 4;
   };

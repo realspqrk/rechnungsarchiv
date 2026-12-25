@@ -5,7 +5,7 @@ import { h } from "./dom";
 import { plural } from "./fmt";
 import { app, rerender, acceptStatus } from "./state";
 import { REASON_SHORT } from "./text";
-import { busy, button, openDialog, toast } from "./ui";
+import { busy, button, dialogContent, dialogHead, openDialog, toast } from "./ui";
 
 /** Keyboard focus back to the element with this id on the (re-rendered)
  * screen, else to the main heading or the start screen's "öffnen". */
@@ -119,10 +119,9 @@ export function confirmTakeOver(message: string, session: number): Promise<boole
       });
     }, "primary");
     dlg.body.append(
-      h(
-        "div",
-        { class: "dialog__content" },
-        h("h1", { id: "sperre-title", class: "dialog__title" }, "Archiv wird anderswo verwendet"),
+      dialogHead("sperre-title", "Archiv wird anderswo verwendet"),
+      dialogContent(
+        "sperre-title",
         h("p", { class: "m0" }, message),
         h(
           "p",

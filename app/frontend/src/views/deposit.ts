@@ -54,7 +54,7 @@ export async function renderDeposit(seqNo: number): Promise<HTMLElement> {
       h(
         "section",
         { class: `result result--${v.tone}`, "aria-label": "Ergebnis" },
-        h("span", { class: "result__icon" }, icon(v.icon, 26, v.icon === "clock" ? 2.2 : 2.6)),
+        h("span", { class: "result__icon" }, icon(v.icon, 22, v.icon === "clock" ? 2 : 2.4)),
         h("div", null, h("h2", { class: "result__title" }, v.title), h("p", { class: "result__lead" }, v.lead)),
       ),
       h(
