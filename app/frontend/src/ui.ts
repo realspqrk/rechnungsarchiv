@@ -169,18 +169,27 @@ export function readOnlyBadge(): HTMLElement {
   return h("span", { class: "badge badge--blue" }, icon("search", 14, 2.2), "Nur Ansicht");
 }
 
-/** Sub-page header: "‹ Übersicht / Title", with the read-only label if set. */
-export function subHeader(title: string, width: "detail" | "settings", readOnly = false): HTMLElement {
+/**
+ * A screen: header and footer stay, only the content scrolls. Everything
+ * shares one column (--column), so edges stay put from screen to screen.
+ */
+export function screen(header: HTMLElement, content: (Node | null)[], footer: HTMLElement | null = null): HTMLElement {
+  return h("div", { class: "screen" }, header, h("main", { class: "page", tabindex: "-1" }, ...content), footer);
+}
+
+/** Sub-page header: "‹ Übersicht / Title", read-only label, actions right. */
+export function subHeader(title: string, readOnly: boolean, actions: Node[] = [], back = { href: "#/", label: "Übersicht" }): HTMLElement {
   return h(
     "header",
     { class: "topbar" },
     h(
       "div",
-      { class: `topbar__inner topbar__inner--${width}` },
-      h("a", { href: "#/", class: "back-link" }, icon("back", 18, 2), "Übersicht"),
+      { class: "topbar__inner" },
+      h("a", { href: back.href, class: "back-link" }, icon("back", 18, 2), back.label),
       h("span", { class: "muted", "aria-hidden": "true" }, "/"),
-      h("h1", { class: "topbar__title" }, title),
+      h("h1", { class: "topbar__title", title }, title),
       readOnly ? readOnlyBadge() : null,
+      actions.length ? h("div", { class: "topbar__nav" }, ...actions) : null,
     ),
   );
 }

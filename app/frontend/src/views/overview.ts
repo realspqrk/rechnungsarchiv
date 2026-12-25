@@ -5,7 +5,7 @@ import { h, icon } from "../dom";
 import { dateTimeShort, n, plural, seq } from "../fmt";
 import { app, rerender, acceptStatus } from "../state";
 import { findingText, QUAL, QUAL_SHORT, REASON_SHORT, STATE, UNCONFIRMED_TIP, depositTone } from "../text";
-import { banner, busy, button, lockedNote, logo, readOnlyBadge } from "../ui";
+import { banner, busy, button, lockedNote, logo, readOnlyBadge, screen } from "../ui";
 import { checkSummary, lastCheckText } from "../summary";
 import { confirmTakeOver, onStatusChanged, openArchiveFolder, refreshStatus, stampPending } from "../actions";
 import { openArchiveDialog } from "../dialogs/archive";
@@ -59,8 +59,8 @@ export function renderMain(): HTMLElement {
     { class: "topbar" },
     h(
       "div",
-      { class: "topbar__inner topbar__inner--main" },
-      h("div", { class: "brand brand--grow" }, logo(), h("span", { class: "brand__name brand__name--small" }, "Rechnungsarchiv")),
+      { class: "topbar__inner" },
+      h("div", { class: "brand" }, logo(), h("span", { class: "brand__name brand__name--small" }, "Rechnungsarchiv")),
       h(
         "nav",
         { class: "topbar__nav", "aria-label": "Aktionen" },
@@ -124,25 +124,26 @@ export function renderMain(): HTMLElement {
     banners.push(banner("red", "Befund", t.title, t.text, null, "warn"));
   }
 
+  // Large and centred while the archive is empty; one row once there are
+  // Ablagen to look at.
   let drop: HTMLElement | null = null;
+  const dropClass = deposits.length ? "dropzone dropzone--row" : "dropzone";
   if (locked) {
     // No data-file-drop-target: Wails delivers no drop here while locked.
     drop = h(
       "section",
-      { class: "dropzone dropzone--locked", "aria-label": "Ordner archivieren (gesperrt)", "aria-disabled": "true", id: "dropzone" },
+      { class: `${dropClass} dropzone--locked`, "aria-label": "Ordner archivieren (gesperrt)", "aria-disabled": "true", id: "dropzone" },
       icon("folderUp", 36, 1.5, "dropzone__icon"),
-      h("div", { class: "dropzone__title" }, "Ordner mit Rechnungen hierher ziehen"),
-      h("div", { class: "dropzone__text" }, "Solange das Archiv auf einem anderen PC gesperrt ist, kann hier nichts archiviert werden."),
+      dropText("Solange das Archiv auf einem anderen PC gesperrt ist, kann hier nichts archiviert werden."),
       lockedNote(),
       button("Ordner auswählen …", () => {}, "primary", { class: "dropzone__btn", disabled: true }),
     );
   } else if (!ro) {
     drop = h(
       "section",
-      { class: "dropzone", "aria-label": "Ordner archivieren", "data-file-drop-target": "", id: "dropzone" },
+      { class: dropClass, "aria-label": "Ordner archivieren", "data-file-drop-target": "", id: "dropzone" },
       icon("folderUp", 36, 1.5, "dropzone__icon"),
-      h("div", { class: "dropzone__title" }, "Ordner mit Rechnungen hierher ziehen"),
-      h("div", { class: "dropzone__text" }, "Das Archiv erhält eine Kopie (Ablage) mit Prüfsumme und dem Zeitstempel eines qualifizierten EU-Dienstes. Ihr Ordner bleibt unverändert."),
+      dropText("Das Archiv erhält eine Kopie (Ablage) mit Prüfsumme und dem Zeitstempel eines qualifizierten EU-Dienstes. Ihr Ordner bleibt unverändert."),
       button("Ordner auswählen …", async () => {
         const folder = await api.PickFolder("ablage");
         if (folder) openArchiveDialog(folder);
@@ -150,21 +151,13 @@ export function renderMain(): HTMLElement {
     );
   }
 
-  return h(
-    "div",
-    { class: "screen" },
-    header,
-    h(
-      "main",
-      { class: "page page--main" },
-      archiveHead(s),
-      ...banners,
-      drop,
-      tiles(s),
-      table(deposits, ro, locked),
-      footer(),
-    ),
-  );
+  // Nothing archived yet: the drop zone says all there is to say.
+  const body = deposits.length || ro || locked ? [tiles(s), table(deposits, ro, locked)] : [];
+  return screen(header, [archiveHead(s), ...banners, drop, ...body], footer());
+}
+
+function dropText(text: string): HTMLElement {
+  return h("div", { class: "dropzone__body" }, h("div", { class: "dropzone__title" }, "Ordner mit Rechnungen hierher ziehen"), h("div", { class: "dropzone__text" }, text));
 }
 
 function checkBanner(): HTMLElement {
@@ -206,12 +199,12 @@ function tiles(s: Status): HTMLElement {
     main = c.total === 1 ? "Zeitgestempelt" : `Alle ${n(c.total)} zeitgestempelt`;
   }
 
-  const last = lastCheckText(s.lastCheck, c.total);
+  const [last, ...lastRest] = lastCheckText(s.lastCheck, c.total).split(" · ");
 
   return h(
     "section",
     { class: "tiles", "aria-label": "Zustand des Archivs" },
-    h("div", { class: "card tile tile--small" }, h("div", { class: "tile__label" }, "Ablagen"), h("div", { class: "tile__value" }, n(c.total))),
+    h("div", { class: "card tile" }, h("div", { class: "tile__label" }, "Ablagen"), h("div", { class: "tile__value" }, n(c.total))),
     h(
       "div",
       { class: "card tile" },
@@ -224,7 +217,7 @@ function tiles(s: Status): HTMLElement {
         rest.length ? h("span", { class: "tile__rest" }, ` · ${rest.join(" · ")}`) : null,
       ),
     ),
-    h("div", { class: "card tile" }, h("div", { class: "tile__label" }, "Zuletzt kontrolliert"), h("div", { class: "tile__text" }, last)),
+    h("div", { class: "card tile" }, h("div", { class: "tile__label" }, "Zuletzt kontrolliert"), h("div", { class: "tile__state" }, last, lastRest.length ? h("span", { class: "tile__rest" }, ` · ${lastRest.join(" · ")}`) : null)),
   );
 }
 
@@ -233,7 +226,7 @@ function table(deposits: Deposit[], ro: boolean, locked: boolean): HTMLElement {
     return h(
       "section",
       { class: "card card--empty", "aria-label": "Ablagen" },
-      h("p", null, ro || locked ? "Noch keine Ablage." : "Noch keine Ablage. Ziehen Sie einen Ordner mit Rechnungen in das Feld oben oder wählen Sie „Ordner auswählen …“."),
+      h("p", null, "Noch keine Ablage."),
     );
   }
   const shown = app.showAll ? deposits : deposits.slice(0, FIRST_ROWS);
@@ -279,7 +272,7 @@ function row(d: Deposit, ro: boolean, locked: boolean): HTMLElement {
   return h(
     "tr",
     null,
-    h("td", { class: "mono muted" }, seq(d.seq)),
+    h("td", { class: "muted" }, seq(d.seq)),
     h("td", null, h("a", { href: `#/ablage/${d.seq}`, class: "row-link" }, d.name)),
     h("td", null, String(d.belegjahr)),
     h("td", null, n(d.files)),
@@ -342,6 +335,7 @@ function footer(): HTMLElement {
   return h(
     "footer",
     { class: "footer" },
+    h("div", { class: "footer__inner" },
     icon("lock", 14, 1.75),
     h("span", { class: "footer__text" }, "Zum Zeitstempel-Dienst gehen der Prüfwert, Ihre Anmeldung und Ihre IP-Adresse – keine Rechnung, kein Dateiname."),
     h(
@@ -350,7 +344,7 @@ function footer(): HTMLElement {
       button("Haftungsausschluss", () => openDisclaimerDialog(), "inline-link"),
       " · ",
       button("Über", () => openAboutDialog(), "inline-link"),
-    ),
+    )),
   );
 }
 

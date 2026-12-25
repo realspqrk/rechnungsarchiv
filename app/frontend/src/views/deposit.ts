@@ -4,7 +4,7 @@ import { api, errMsg, list, type FileEntry } from "../api";
 import { clear, h, icon } from "../dom";
 import { bytes, date, dateTimeShort, n, plural, seq } from "../fmt";
 import { app } from "../state";
-import { busy, button, lockedNote, subHeader, toast } from "../ui";
+import { busy, button, lockedNote, screen, subHeader, toast } from "../ui";
 import { stampPending } from "../actions";
 import { collapsedFiles, describe, deviationsFirst, MEANING, predecessorText } from "../describe";
 
@@ -32,7 +32,7 @@ export async function renderDeposit(seqNo: number): Promise<HTMLElement> {
     }, "secondary", { disabled: locked });
     retryBtn = h("div", { class: "actions" }, b, locked ? lockedNote() : null);
   } else if (v.retry === "setup") {
-    retryBtn = h("div", null, h("a", { href: "#/einstellungen", class: "btn btn--secondary" }, "Jetzt einrichten"));
+    retryBtn = h("div", { class: "actions" }, h("a", { href: "#/einstellungen", class: "btn btn--secondary" }, "Jetzt einrichten"));
   }
 
   const chainFindings = list(r.chainFindings);
@@ -44,18 +44,30 @@ export async function renderDeposit(seqNo: number): Promise<HTMLElement> {
     });
   }, "primary");
 
-  return h(
-    "div",
-    { class: "screen" },
-    subHeader(`Ablage ${seq(d.seq)} · ${d.name}`, "detail", r.readOnly),
-    h(
-      "main",
-      { class: "page page--detail" },
+  const revealBtn = button("Im Explorer zeigen", async () => {
+    try {
+      await api.RevealDeposit(d.seq);
+    } catch (e) {
+      toast(errMsg(e), "error");
+    }
+  });
+
+  return screen(
+    subHeader(`Ablage ${seq(d.seq)} · ${d.name}`, r.readOnly, [revealBtn, saveBtn]),
+    [
       h(
         "section",
         { class: `result result--${v.tone}`, "aria-label": "Ergebnis" },
         h("span", { class: "result__icon" }, icon(v.icon, 22, v.icon === "clock" ? 2 : 2.4)),
-        h("div", null, h("h2", { class: "result__title" }, v.title), h("p", { class: "result__lead" }, v.lead)),
+        h("div", null, h("h2", { class: "result__title" }, v.title), h("p", { class: "result__lead" }, v.lead), v.meaning !== "none" ? h("p", { class: "result__meaning" }, MEANING[v.meaning]) : null),
+      ),
+      h(
+        "section",
+        { class: "card card--pad card--stack", "aria-labelledby": "h-zeitstempel" },
+        h("h2", { class: "card__h", id: "h-zeitstempel" }, "Zeitstempel"),
+        h("div", { class: "stamp-row" }, h("span", { class: "stamp-row__title" }, v.stampTitle), v.stampTime ? h("span", null, v.stampTime) : null),
+        h("div", { class: "muted small" }, v.stampDetail),
+        retryBtn,
       ),
       h(
         "section",
@@ -66,26 +78,18 @@ export async function renderDeposit(seqNo: number): Promise<HTMLElement> {
       ),
       h(
         "section",
-        { class: "card card--pad card--stack", "aria-labelledby": "h-zeitstempel" },
-        h("h2", { class: "card__h card__h--tight", id: "h-zeitstempel" }, "Zeitstempel"),
-        h("div", { class: "stamp-row" }, h("span", { class: "stamp-row__title" }, v.stampTitle), v.stampTime ? h("span", null, v.stampTime) : null),
-        h("div", { class: "muted small" }, v.stampDetail),
-        retryBtn,
-      ),
-      h(
-        "section",
         { class: "pair", "aria-label": "Reihenfolge und Aufbewahrung" },
         h(
           "div",
           { class: "card card--pad2" },
-          h("h2", { class: "card__h card__h--tight" }, "Reihenfolge"),
+          h("h2", { class: "card__h" }, "Reihenfolge"),
           h("p", { class: "m0" }, predecessorText(r)),
           chainFindings.length ? h("ul", { class: "finding-list" }, ...chainFindings.map((f) => h("li", null, f))) : null,
         ),
         h(
           "div",
           { class: "card card--pad2" },
-          h("h2", { class: "card__h card__h--tight" }, "Aufbewahrung"),
+          h("h2", { class: "card__h" }, "Aufbewahrung"),
           h("p", { class: "m0" }, `Belegjahr ${d.belegjahr} · gewählte Frist ${r.retentionYears} Jahre, gewöhnlich bis ${date(r.retentionUntil)}`),
           h("p", { class: "muted small mt4" }, "Ein abweichendes Wirtschaftsjahr oder ein anhängiges Verfahren verlängern die Frist (§ 132 Abs. 1 BAO)."),
         ),
@@ -93,24 +97,11 @@ export async function renderDeposit(seqNo: number): Promise<HTMLElement> {
       h(
         "details",
         { class: "card card--details" },
-        h("summary", null, "Technische Details"),
+        h("summary", null, icon("chevronDown", 16, 2, "details__chevron"), "Technische Details"),
         h("div", { class: "details__label" }, "Prüfwert"),
         h("div", { class: "mono break" }, r.root),
       ),
-      v.meaning !== "none" ? h("p", { class: "muted small m0" }, MEANING[v.meaning]) : null,
-      h(
-        "div",
-        { class: "actions" },
-        saveBtn,
-        button("Im Explorer zeigen", async () => {
-          try {
-            await api.RevealDeposit(d.seq);
-          } catch (e) {
-            toast(errMsg(e), "error");
-          }
-        }),
-      ),
-    ),
+    ],
   );
 }
 
@@ -157,6 +148,10 @@ function fileTable(all0: FileEntry[]): HTMLElement | null {
         button(all ? "Nur die ersten anzeigen" : `Alle ${plural(files.length, "Datei", "Dateien")} anzeigen`, () => {
           all = !all;
           render();
+          // The button was replaced: the page takes the keyboard to read on,
+          // or the new button after folding the list.
+          if (all) body.closest<HTMLElement>("main")?.focus({ preventScroll: true });
+          else more.querySelector("button")?.focus();
         }, "text"),
       );
     }

@@ -85,21 +85,21 @@ export async function openExportDialog(): Promise<void> {
       dlg.lock(false);
       clear(doneBox);
       doneBox.append(
-        h("span", { class: "grow" }, h("strong", null, "Export abgeschlossen."), ` ${plural(r.deposits, "Ablage", "Ablagen")} in `, pathText(r.target)),
-        button("Ordner öffnen", async () => {
-          try {
-            await api.OpenFolder(r.target);
-          } catch (e) {
-            toast(errMsg(e), "error");
-          }
-        }, "secondary"),
+        h("p", { class: "m0" }, h("strong", null, "Export abgeschlossen."), ` ${plural(r.deposits, "Ablage", "Ablagen")} in `, pathText(r.target)),
       );
       for (const w of list(r.warnings)) doneBox.append(h("p", { class: "export-done__warn" }, w));
       doneBox.hidden = false;
       doneBox.scrollIntoView({ block: "nearest" });
       clear(actions);
       const done = button("Fertig", () => dlg.close(), "primary");
-      actions.append(done);
+      const openBtn = button("Ordner öffnen", async () => {
+        try {
+          await api.OpenFolder(r.target);
+        } catch (e) {
+          toast(errMsg(e), "error");
+        }
+      });
+      actions.append(openBtn, done);
       done.focus();
     } catch (e) {
       dlg.lock(false);

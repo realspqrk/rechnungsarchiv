@@ -6,7 +6,7 @@ import { api, errMsg, list, type Provider, type Settings, type Status } from "..
 import { h, icon } from "../dom";
 import { country, date } from "../fmt";
 import { acceptStatus, app, rerender } from "../state";
-import { button, group, pathText, setPath, setting, subHeader, toast } from "../ui";
+import { button, group, pathText, screen, setPath, setting, subHeader, toast } from "../ui";
 import { withLock } from "../actions";
 import { settleOpeningQuestion } from "../dialogs/pending";
 import { archiveCard } from "./switcher";
@@ -27,10 +27,17 @@ function serviceState(s: Settings, p: Provider | null): { tone: "green" | "amber
 
 function build(s: Settings, providers: Provider[]): HTMLElement {
   const session = app.status?.session ?? 0;
-  const saved = h("span", { class: "saved", role: "status", "aria-live": "polite" });
+  const HOW = "Änderungen werden sofort gespeichert.";
+  const saved = h("span", { class: "save-state", role: "status" }, HOW);
+  let flashTimer = 0;
   const flash = () => {
     saved.textContent = "Gespeichert.";
-    window.setTimeout(() => (saved.textContent = ""), 2500);
+    saved.classList.add("saved");
+    window.clearTimeout(flashTimer);
+    flashTimer = window.setTimeout(() => {
+      saved.textContent = HOW;
+      saved.classList.remove("saved");
+    }, 2500);
   };
   const save = async (fn: () => Promise<Settings>) => {
     try {
@@ -132,27 +139,27 @@ function build(s: Settings, providers: Provider[]): HTMLElement {
       icon("info", 16, 2),
       h("span", null, "Zum Dienst gehen nur der Prüfwert, Ihre Anmeldung (Benutzer und Passwort oder Zugangszertifikat) und Ihre IP-Adresse – keine Rechnung, kein Dateiname. Gespeichert sind die Zugangsdaten nur auf diesem PC (Windows-Anmeldeinformationen)."),
     ),
-  );
-
-  return h(
-    "div",
-    { class: "screen" },
-    subHeader("Einstellungen", "settings"),
     h(
-      "main",
-      { class: "page page--settings" },
-      h("p", { class: "muted small m0" }, "Änderungen werden sofort gespeichert. ", saved),
-      companySection,
-      tsSection,
-      archiveCard(app.status as Status),
+      "p",
+      { class: "info-line" },
+      icon("info", 16, 2),
       h(
-        "p",
-        { class: "hint m0" },
+        "span",
+        null,
         s.trustListDate
           ? `EU-Vertrauensliste: Stand ${date(s.trustListDate)}, wird automatisch aktualisiert.`
           : "EU-Vertrauensliste: noch nicht geladen; sie wird mit Internetverbindung automatisch geladen.",
       ),
     ),
+  );
+
+  return screen(
+    subHeader("Einstellungen", false, [saved]),
+    [
+      companySection,
+      tsSection,
+      archiveCard(app.status as Status),
+    ],
   );
 }
 

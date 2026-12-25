@@ -112,6 +112,8 @@ Playbooks: [release](playbooks/release.md) (signed Windows release) · [review-r
 - The CSP needs `style-src 'self'`: no inline style attributes, use classes.
 - File drop: only elements with `data-file-drop-target` fire `WindowFilesDropped`. A cancelled dialog returns the error "cancelled by user" (map it to "").
 - Look and icon: `src/spqrk.css` (house kit) and `scripts/icons.mjs` are copied verbatim into the vault entry "Technik: Corporate Identity SPQRK" (spqrk.at, collection Social & Marke). Change one, change the other. `src/logo.svg` is drawn for 32 px; show it at 32 px only.
+- **CSS grid, min-height, collapsed rows:** a grid item with a fixed `min-height` shrinks to it once the scrolling page overflows (short pages look fine); `.page` needs `grid-auto-rows: max-content`.
+- **Page Down dead, focus on body:** only `main.page` scrolls, so code that removes the focused element must refocus `main` or its replacement (`main.ts` does it after a route render only).
 - Screenshots: `go build -tags server` serves the app over HTTP (`WAILS_SERVER_PORT`), so Playwright can shoot it (installed Edge, no download). Use viewport shots for modal dialogs. Native capture of WebView2 needs `PrintWindow(h, hdc, 2)`. The CSP also blocks Playwright `addStyleTag`; stage via CSSOM (`el.style.x = …` in `page.evaluate`). The fake build reports `0.1.0-dev` unless built with `-ldflags -X …/internal/archive.Version=<tag>`.
 - A worktree without its own go.mod silently uses the parent repo's module.
 - Markdown files written by tools may get CRLF. Embedded text parsers must normalize, and tests must not double-convert.

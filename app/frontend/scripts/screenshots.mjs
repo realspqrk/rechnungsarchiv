@@ -17,6 +17,7 @@ import { mkdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { shootScreen, WINDOW } from "./shot.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const appDir = resolve(here, "..", "..");
@@ -56,7 +57,7 @@ const shots = [
   ["26-ablage-technische-details", "normal", async (p) => { await gotoDeposit(p, 11); await p.click("summary"); }],
   ["27-einstellungen-basic", "normal", async (p) => { await gotoSettings(p); }],
   ["41-archiv-menue", "normal", async (p) => { await openSwitcher(p); }],
-  ["42-neues-archiv", "normal", async (p) => { await openSwitcher(p); await p.getByRole("menuitem", { name: "Neues Archiv anlegen …" }).click(); await p.waitForSelector(".back-link--start"); }],
+  ["42-neues-archiv", "normal", async (p) => { await openSwitcher(p); await p.getByRole("menuitem", { name: "Neues Archiv anlegen …" }).click(); await p.waitForSelector(".page > .card--start"); }],
   ["28-einstellungen-clientcert", "disig", async (p) => { await gotoSettings(p); }],
   ["29-einstellungen-kein-dienst", "kein-dienst", async (p) => { await gotoSettings(p); }],
   ["30-export", "normal", async (p) => { await openExport(p); }],
@@ -90,7 +91,7 @@ async function checkArchive(p) {
 async function openArchive(p) {
   await p.evaluate((f) => window.raDebug.archiveFolder(f), SCAN);
   await p.waitForSelector("dialog[open] #dlg-title");
-  await p.waitForFunction(() => /Jahre/.test(document.querySelector(".retention")?.textContent ?? ""));
+  await p.waitForFunction(() => /bis/.test(document.querySelector(".retention")?.textContent ?? ""));
 }
 async function archive(p) {
   await p.locator("dialog[open]").getByRole("button", { name: "Archivieren" }).click();
@@ -139,7 +140,7 @@ async function shoot(browser, name, scenario, steps, port) {
   try {
     const url = `http://localhost:${port}/`;
     await waitFor(url);
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1, locale: "de-AT", timezoneId: "Europe/Vienna" });
+    const ctx = await browser.newContext({ viewport: WINDOW, deviceScaleFactor: 1, locale: "de-AT", timezoneId: "Europe/Vienna" });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => console.error(`[${name}] page error:`, e.message));
     await page.goto(url);
@@ -149,10 +150,7 @@ async function shoot(browser, name, scenario, steps, port) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(150);
     const file = join(outDir, `${name}.png`);
-    rmSync(file, { force: true });
-    // Modal dialogs: the backdrop covers the viewport only, so shoot the window.
-    const modal = await page.locator("dialog[open]").count();
-    await page.screenshot({ path: file, fullPage: modal === 0 });
+    await shootScreen(page, file);
     console.log("wrote", file);
     await ctx.close();
   } finally {

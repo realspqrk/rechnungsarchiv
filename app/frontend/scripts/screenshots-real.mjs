@@ -6,9 +6,10 @@
 //
 // Writes <out-dir>/real-*.png. Uses the installed Microsoft Edge.
 
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
+import { shootScreen, WINDOW } from "./shot.mjs";
 
 const [url, outDir, folder] = process.argv.slice(2);
 if (!url || !outDir || !folder) {
@@ -21,9 +22,7 @@ async function shoot(page, name) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(200);
   const file = join(outDir, `${name}.png`);
-  rmSync(file, { force: true });
-  const modal = await page.locator("dialog[open]").count();
-  await page.screenshot({ path: file, fullPage: modal === 0 });
+  await shootScreen(page, file);
   console.log("wrote", file);
 }
 
@@ -41,7 +40,7 @@ async function main() {
   mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch({ channel: "msedge", headless: true });
   try {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1, locale: "de-AT", timezoneId: "Europe/Vienna" });
+    const ctx = await browser.newContext({ viewport: WINDOW, deviceScaleFactor: 1, locale: "de-AT", timezoneId: "Europe/Vienna" });
     const page = await ctx.newPage();
     page.on("pageerror", (e) => console.error("page error:", e.message));
     await page.goto(url);
@@ -51,7 +50,7 @@ async function main() {
     // Ordner archivieren: commit, then a real timestamp from the test TSA.
     await page.evaluate((f) => window.raDebug.archiveFolder(f), folder);
     await page.waitForSelector("dialog[open] #dlg-title");
-    await page.waitForFunction(() => /Jahre/.test(document.querySelector(".retention")?.textContent ?? ""));
+    await page.waitForFunction(() => /bis/.test(document.querySelector(".retention")?.textContent ?? ""));
     await shoot(page, "real-01-archivieren");
     await page.locator("dialog[open]").getByRole("button", { name: "Archivieren" }).click();
     await page.waitForSelector("dialog[open] .done-head", { timeout: 60000 });

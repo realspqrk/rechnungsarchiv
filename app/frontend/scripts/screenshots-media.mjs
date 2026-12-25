@@ -6,7 +6,7 @@
 //
 // Every shot has two variants:
 //   focus: one panel, viewport 600 CSS px wide, scale 3, 16 CSS px padding
-//   full:  the window, viewport 1280x860 CSS px, scale 2 (full page unless modal)
+//   full:  the window, as it opens (1048x841 CSS px), scale 2 (full page unless modal)
 //
 // Native dialogs (folder picker) and drag & drop cannot be driven here: the
 // archive folder of SM-01 is shown with the app's own path markup, the
@@ -17,6 +17,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { shootScreen, WINDOW } from "./shot.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const appDir = resolve(here, "..", "..");
@@ -30,7 +31,7 @@ const PAD = 16;
 
 const VARIANTS = {
   focus: { viewport: { width: 600, height: 1000 }, scale: 3 },
-  full: { viewport: { width: 1280, height: 860 }, scale: 2 },
+  full: { viewport: WINDOW, scale: 2 },
 };
 
 /** id, screen (for the manifest), RA_FAKE scenario, focus selector, staging note, steps(page) */
@@ -111,7 +112,7 @@ const shots = [
 async function openArchive(p) {
   await p.evaluate((f) => window.raDebug.archiveFolder(f), FOLDER);
   await p.waitForSelector("dialog[open] #dlg-title");
-  await p.waitForFunction(() => /Jahre/.test(document.querySelector(".retention")?.textContent ?? ""));
+  await p.waitForFunction(() => /bis/.test(document.querySelector(".retention")?.textContent ?? ""));
 }
 
 async function waitFor(url) {
@@ -132,8 +133,7 @@ function pngSize(file) {
 async function shoot(page, shot, variant, file) {
   rmSync(file, { force: true });
   if (variant === "full") {
-    const modal = await page.locator("dialog[open]").count();
-    await page.screenshot({ path: file, fullPage: modal === 0 });
+    await shootScreen(page, file);
     return;
   }
   if (shot.focus.startsWith("dialog")) {

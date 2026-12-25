@@ -78,8 +78,10 @@ async function route(): Promise<void> {
   if (seq !== routeSeq) return;
   if (view) clear(root);
   root.appendChild(next);
-  window.scrollTo(0, 0);
   refocus();
+  // The content area scrolls, not the window: give it the keyboard (Page
+  // Down, arrows) unless a control has it.
+  if (document.activeElement === document.body) root.querySelector<HTMLElement>("main.page")?.focus({ preventScroll: true });
   // Back from "Neues Archiv anlegen …": the keyboard continues where it left.
   const hash = location.hash || "#/";
   if (lastHash === NEW_ARCHIVE_ROUTE && hash === "#/einstellungen") document.getElementById("archiv-wechseln")?.focus();
@@ -103,7 +105,7 @@ async function boot(): Promise<void> {
     app.disclaimer = disclaimer;
     acceptStatus(status);
   } catch (e) {
-    root.appendChild(h("main", { class: "page page--narrow" }, h("h1", null, "Rechnungsarchiv"), h("p", { role: "alert" }, errMsg(e))));
+    root.appendChild(h("main", { class: "page" }, h("h1", null, "Rechnungsarchiv"), h("p", { role: "alert" }, errMsg(e))));
     return;
   }
   setRenderer(route);

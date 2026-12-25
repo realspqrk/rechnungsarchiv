@@ -34,6 +34,13 @@ func init() {
 	application.RegisterEvent[StatusChanged]("status-geaendert")
 }
 
+// The window opens at the content column (1000) plus even margins (24) and
+// the frame, high enough for the main screen without scrolling.
+const (
+	startWidth  = 1064
+	startHeight = 880
+)
+
 // Options configures one window run.
 type Options struct {
 	// Folder, if set, is offered in the "Ordner archivieren" dialog once
@@ -103,8 +110,8 @@ func Run(opts Options) error {
 	}
 	w := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:            title,
-		Width:            1280,
-		Height:           860,
+		Width:            startWidth,
+		Height:           startHeight,
 		MinWidth:         960,
 		MinHeight:        640,
 		BackgroundColour: application.NewRGB(0xF2, 0xF5, 0xFA),
@@ -112,6 +119,16 @@ func Run(opts Options) error {
 		URL:              "/",
 	})
 	win.Store(w)
+	// The screen is known only once the app runs. Small or scaled displays
+	// (a laptop at 150 %) get a window that fits, not one cut off at the edges.
+	app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
+		s := app.Screen.GetPrimary()
+		if s == nil || (s.WorkArea.Width >= startWidth && s.WorkArea.Height >= startHeight) {
+			return
+		}
+		w.SetSize(min(startWidth, s.WorkArea.Width), min(startHeight, s.WorkArea.Height))
+		w.Center()
+	})
 	w.OnWindowEvent(events.Common.WindowFilesDropped, func(e *application.WindowEvent) {
 		shell.offer(handleDrop(e.Context().DroppedFiles()))
 	})

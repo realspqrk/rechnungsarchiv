@@ -118,7 +118,7 @@ a:hover { color: var(--link-hover); }
 .input::placeholder { color: var(--text-tertiary); }
 .input:focus-visible { outline: none; border-color: var(--outline); box-shadow: 0 0 0 1px var(--outline); }
 .input[aria-invalid="true"] { border-color: var(--danger-text); box-shadow: 0 0 0 1px var(--danger-text); }
-.input:disabled { background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-disabled); cursor: not-allowed; }
+.input:disabled { background-color: var(--bg-secondary); border-color: var(--border-color); color: var(--text-disabled); cursor: not-allowed; }
 select.input {
   appearance: none; padding-right: 30px; cursor: pointer;
   background: var(--bg-input) url("./chevron.svg") right 10px center / 10px 6px no-repeat;

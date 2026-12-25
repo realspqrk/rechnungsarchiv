@@ -42,19 +42,19 @@ function confirmStep(dlg: DialogHandle, p: Preview): void {
 
   const year = h("select", { id: "belegjahr", class: "input" }, ...years.map((y) => h("option", { value: String(y), selected: y === p.suggestedYear }, String(y))));
 
-  const retentionText = h("span", { class: "strong-text" });
+  const retentionText = h("span");
+  const retentionUntil = h("div", { class: "hint" });
   const retentionSelect = h(
     "select",
-    { id: "aufbewahrung", class: "input input--inline", "aria-label": "Aufbewahrung" },
+    { id: "aufbewahrung", class: "input", "aria-labelledby": "l-aufbewahrung", hidden: true },
     ...list(p.retentionOptions).map((o) => h("option", { value: String(o.years), selected: o.years === retentionYears }, o.label)),
   );
-  const retentionEdit = h("div", { class: "retention-edit", hidden: true }, h("label", { for: "aufbewahrung", class: "sr-only" }, "Aufbewahrung"), retentionSelect);
   const updateRetention = async () => {
     try {
-      const until = await api.RetentionUntil(Number(year.value), retentionYears);
-      retentionText.textContent = `${retentionYears} Jahre, bis ${date(until)}`;
-    } catch (e) {
       retentionText.textContent = `${retentionYears} Jahre`;
+      retentionUntil.textContent = `bis ${date(await api.RetentionUntil(Number(year.value), retentionYears))}`;
+    } catch (e) {
+      retentionUntil.textContent = "";
       toast(errMsg(e), "error");
     }
   };
@@ -68,10 +68,11 @@ function confirmStep(dlg: DialogHandle, p: Preview): void {
   });
   void updateRetention();
   const changeBtn = button("ändern", () => {
-    retentionEdit.hidden = false;
-    changeBtn.hidden = true;
+    retentionValue.hidden = true;
+    retentionSelect.hidden = false;
     retentionSelect.focus();
   }, "plain-link", { class: "btn--target", "aria-label": "Aufbewahrung ändern" });
+  const retentionValue = h("div", { class: "retention__value" }, retentionText, changeBtn);
 
   const hints = h("ul", { class: "hints" });
   const renderHints = () => {
@@ -163,8 +164,8 @@ function confirmStep(dlg: DialogHandle, p: Preview): void {
         "div",
         { class: "field-row" },
         h("div", { class: "field field--year" }, h("label", { for: "belegjahr", class: "field__label" }, "Belegjahr"), year),
+        h("div", { class: "field retention" }, h("span", { class: "field__label", id: "l-aufbewahrung" }, "Aufbewahrung"), retentionValue, retentionSelect, retentionUntil),
       ),
-      h("div", { class: "retention" }, h("span", null, "Aufbewahrung: ", retentionText), changeBtn, retentionEdit),
     ),
     h("div", { class: "dialog__actions" }, cancelBtn, archiveBtn),
   );
