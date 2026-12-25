@@ -84,7 +84,7 @@ There is **never** a fallback to another provider, and there is no free provider
 - The tool does not detect deletion of the most recent Ablage.
 - Only one PC may write, and synced folders cannot be used as a write target.
 
-## Not in v1 → `docs/dev/followup.md`
+## Not in v1 → `followup.md`
 - OpenTimestamps
 - S3
 - second TSA / renewal

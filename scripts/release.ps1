@@ -2,7 +2,7 @@
 # Rechnungsarchiv-win-Setup.exe (Velopack installer),
 # Rechnungsarchiv-<Version>-win-x64.zip (the two signed programs, no
 # installation) and SHA256SUMS.txt; these three are the downloads. Playbook:
-# docs/dev/playbooks/release.md.
+# playbooks/release.md.
 #
 #   .\scripts\release.ps1 -Version 1.0.0 -SignMetadata D:\Code\electron-workspace\metadata.json
 #

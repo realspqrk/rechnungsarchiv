@@ -47,9 +47,9 @@ For agents asked to "set up Rechnungsarchiv" for a user. Ask the user only for: 
 | Decisions + reasons | `docs/adr/` |
 | Byte-level format (normative) | `docs/spec.md` |
 | Legal and market research | `docs/research/` |
-| Traps that cost time | `docs/dev/known.md` (read before debugging; add new traps) |
-| Out-of-scope follow-ups | `docs/dev/followup.md` |
-| Repeatable procedures | `docs/dev/playbooks/` |
+| Traps that cost time | `known.md` (read before debugging; add new traps) |
+| Out-of-scope follow-ups | `followup.md` |
+| Repeatable procedures | `playbooks/` |
 
 ## Layout
 - `cmd/rechnungsarchiv/`: the one app binary `rechnungsarchiv.exe` (ADR-0008): the CLI, and with `gui` (or no arguments from Explorer) the window. It is also the standalone verifier shipped in auditor exports.
@@ -67,7 +67,7 @@ go test -tags online ./...     # also hits real timestamp services
 go vet ./... && gofmt -l .
 go run ./internal/tools/leakcheck   # release gate: no keys, tokens or private data in any commit or tag
 cd app && wails3 build         # bin/rechnungsarchiv.exe (CLI + GUI) + bin/rechnungsarchiv-gui.exe (app/README.md)
-.\scripts\release.ps1 -Version x.y.z -SignMetadata <metadata.json>   # signed Setup + ZIP (docs/dev/playbooks/release.md)
+.\scripts\release.ps1 -Version x.y.z -SignMetadata <metadata.json>   # signed Setup + ZIP (playbooks/release.md)
 ```
 
 ## Rules
